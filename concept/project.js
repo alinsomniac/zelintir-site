@@ -1,0 +1,1 @@
+document.querySelectorAll("img").forEach(img=>{img.addEventListener("error",()=>{img.style.opacity=".25";},{once:true});});
