@@ -81,3 +81,7 @@ body{background:radial-gradient(ellipse at 82% 13%,#343b3028,transparent 34%),va
 .inquiry-form input,.inquiry-form select,.inquiry-form textarea{background:#11140f;border:1px solid #ffffff24;transition:border-color .25s,box-shadow .25s}
 .inquiry-form input:focus,.inquiry-form select:focus,.inquiry-form textarea:focus{outline:none;border-color:var(--acid);box-shadow:0 0 0 3px #c8f16918}
 @media(max-width:700px){.hero-image{transform:none}.visual-card-large,.visual-card:not(.visual-card-large){transform:none}}
+
+
+/* LIME ATMOSPHERE — soft floating depth bubble */
+body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0%,#c8f1690b 36%,transparent 72%),radial-gradient(ellipse at 82% 13%,#343b3028,transparent 34%);background-attachment:fixed}
