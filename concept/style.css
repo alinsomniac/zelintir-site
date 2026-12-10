@@ -83,3 +83,7 @@ body.lightbox-open{overflow:hidden}.image-lightbox{position:fixed;inset:0;z-inde
 .home .interlude-caption span{padding:9px 12px;background:#17181570;border:1px solid #ffffff35;backdrop-filter:blur(7px)}
 .home .contact{background:radial-gradient(ellipse at 75% 65%,#b49a7817,transparent 50%),linear-gradient(135deg,#ffffff22,transparent)}
 @media(max-width:700px){.home .project-visual:before{inset:6px}.home .interlude{outline-offset:3px}}
+
+
+/* LIME ATMOSPHERE — soft floating depth bubble */
+.home{background-image:radial-gradient(ellipse 34rem 30rem at 82% 12%,#a8d85b38 0%,#c8f16916 38%,transparent 72%),radial-gradient(ellipse at 78% 10%,#b9a58b16,transparent 34%);background-attachment:fixed}
