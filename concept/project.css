@@ -56,3 +56,7 @@ body.lightbox-open{overflow:hidden}.image-lightbox{position:fixed;inset:0;z-inde
 .project-page .gallery figcaption{padding:14px 16px;background:linear-gradient(180deg,#f0ede5,#e3dfd5);border-top:1px solid #9a8b762c}
 .project-page .project-end{border-top:1px solid #8e806d55;border-bottom:1px solid #8e806d55;background:linear-gradient(110deg,#ffffff30,transparent 70%)}
 @media(max-width:700px){.project-page .project-hero{outline-offset:3px}.project-page .project-hero:before{inset:6px}.project-page .hero-title{max-width:90%;padding:18px}.project-page .project-intro>div:last-child{padding:22px}}
+
+
+/* LIME ATMOSPHERE — soft floating depth bubble */
+.project-page{background-image:radial-gradient(ellipse 34rem 30rem at 82% 12%,#a8d85b38 0%,#c8f16916 38%,transparent 72%),radial-gradient(ellipse at 78% 12%,#b9a58b12,transparent 35%);background-attachment:fixed}
