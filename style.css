@@ -6,3 +6,12 @@
 
 /* Lightweight enquiry form — no backend or visitor data storage */
 .inquiry-form{max-width:760px;margin-top:52px;display:grid;gap:22px}.inquiry-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}.inquiry-form label{display:grid;gap:10px;color:var(--muted);font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.inquiry-form input,.inquiry-form select,.inquiry-form textarea{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);padding:13px 0;font:14px var(--sans);outline:none}.inquiry-form input:focus,.inquiry-form select:focus,.inquiry-form textarea:focus{border-color:var(--acid)}.inquiry-form input::placeholder,.inquiry-form textarea::placeholder{color:#74796e}.inquiry-form select{color:#b5baae}.inquiry-form select option{background:var(--bg);color:var(--text)}.inquiry-form textarea{resize:vertical;line-height:1.7}.inquiry-form button{justify-self:start;border:1px solid var(--acid);background:var(--acid);color:var(--bg);padding:16px 20px;font:10px var(--mono);letter-spacing:.1em;cursor:pointer;transition:transform .2s,background .2s}.inquiry-form button:hover{transform:translateY(-3px);background:#d7ff86}.inquiry-form button span{margin-left:38px}.inquiry-form .form-note{font:9px/1.7 var(--mono);color:var(--muted);margin:0}@media(max-width:700px){.inquiry-form .form-row{grid-template-columns:1fr;gap:22px}.inquiry-form{margin-top:38px}.inquiry-form button{width:100%;display:flex;justify-content:space-between}}
+
+/* Conversion-focused refinements */
+:root{--sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.hero h1{max-width:1180px}
+.hero-bottom p{max-width:510px}
+.image-disclaimer{margin:14px 0 0;color:var(--muted);font:9px var(--mono);letter-spacing:.09em}
+.contact-intro{max-width:480px;color:#aeb3a7;font-size:14px;line-height:1.8;margin:28px 0 0}
+.principle-grid>div>span{display:block}
+@media(max-width:700px){.contact-intro{font-size:13px}.hero-bottom p{max-width:82%}}
