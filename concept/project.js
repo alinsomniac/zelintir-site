@@ -19,3 +19,22 @@ document.querySelectorAll("img").forEach(img=>{img.addEventListener("error",()=>
   document.addEventListener("mouseleave",()=>cursor.classList.add("is-hidden"));
   document.addEventListener("mouseenter",()=>cursor.classList.remove("is-hidden"));
 })();
+
+
+/* Subtle lime particle trail — follows the pointer without obscuring content */
+(()=>{
+  if(!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let lastX=-999,lastY=-999,active=0;
+  document.addEventListener("pointermove",e=>{
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(Math.hypot(dx,dy)<13 || active>=22) return;
+    lastX=e.clientX;lastY=e.clientY;active++;
+    const p=document.createElement("i");p.className="cursor-spark";
+    p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";
+    p.style.setProperty("--spark-x",(Math.random()*34-17).toFixed(1)+"px");
+    p.style.setProperty("--spark-y",(Math.random()*-38-8).toFixed(1)+"px");
+    p.style.setProperty("--spark-size",(2+Math.random()*3).toFixed(1)+"px");
+    document.body.appendChild(p);
+    p.addEventListener("animationend",()=>{p.remove();active=Math.max(0,active-1);},{once:true});
+  },{passive:true});
+})();
