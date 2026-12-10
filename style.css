@@ -41,3 +41,28 @@
 .round-link{box-shadow:0 8px 24px #0003}
 @media(max-width:700px){.visual-card-large,.visual-wide{transform:none}.visual-card:hover,.concept-feature:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.visual-card,.concept-feature,.visual-card img,.concept-feature-image img,.service-list>*,.principle-grid>div{transition:none}}
+
+
+/* DEPTH PASS — main Zelintir page */
+.hero{position:relative;isolation:isolate;perspective:1600px}
+.hero-image{transform:translateZ(-24px) scale(1.035);box-shadow:0 38px 100px #0005}
+.hero-image:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(135deg,#fff2,transparent 24%,transparent 72%,#0004)}
+.hero-image:after{content:"";position:absolute;inset:14px;z-index:2;border:1px solid #ffffff45;pointer-events:none}
+.hero h1,.hero-kicker,.hero-bottom{position:relative;z-index:2}
+.hero h1{text-shadow:0 8px 35px #0002}
+.manifesto,.visual-world,.concept-feature,.services,.principles,.contact{isolation:isolate}
+.manifesto-copy,.visual-heading>div:last-child,.concept-feature-copy,.service-list,.principle-grid,.contact-main{position:relative;z-index:1}
+.visual-grid{align-items:start;perspective:1400px}
+.visual-card-large{transform:translateY(-14px) translateZ(18px)}
+.visual-card:not(.visual-card-large){transform:translateY(10px) translateZ(-8px)}
+.visual-wide{box-shadow:0 35px 80px #0004}
+.concept-feature{position:relative;box-shadow:inset 0 1px #ffffff0d,0 28px 80px #0002}
+.concept-feature-image{box-shadow:0 28px 70px #0005;transform:translateZ(18px)}
+.concept-feature-copy{transform:translateZ(30px)}
+.service-list article{position:relative}
+.service-list article:hover{padding-left:12px;background:linear-gradient(90deg,#ffffff08,transparent 70%)}
+.principle-grid>div{padding:24px 18px 20px 0;box-shadow:0 -1px #ffffff15}
+.inquiry-form{padding:clamp(20px,3vw,38px);border:1px solid #ffffff12;background:linear-gradient(145deg,#ffffff08,#ffffff02);box-shadow:0 28px 80px #0004}
+.contact-main{max-width:900px}
+@media(max-width:700px){.hero-image{transform:none}.visual-card-large,.visual-card:not(.visual-card-large){transform:none}.concept-feature-copy{transform:none}.inquiry-form{padding:18px}}
+@media(prefers-reduced-motion:reduce){.hero-image,.concept-feature-image,.concept-feature-copy{transform:none}}
