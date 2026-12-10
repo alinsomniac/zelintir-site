@@ -87,3 +87,49 @@ body.lightbox-open{overflow:hidden}.image-lightbox{position:fixed;inset:0;z-inde
 
 /* LIME ATMOSPHERE — soft floating depth bubble */
 .home{background-image:radial-gradient(ellipse 34rem 30rem at 82% 12%,#a8d85b38 0%,#c8f16916 38%,transparent 72%),radial-gradient(ellipse at 78% 10%,#b9a58b16,transparent 34%);background-attachment:fixed}
+
+
+/* OBSIDIAN EDITION — dark editorial canvas */
+:root{--ink:#eeeee7;--paper:#090b08;--muted:#9a9d91;--line:#30352a;--accent:#c8f169}
+body.home,.home{background-color:#090b08;color:#eeeee7;background-image:radial-gradient(ellipse 38rem 32rem at 78% 12%,#b8ed5630 0%,#c8f16912 38%,transparent 72%),radial-gradient(ellipse 44rem 36rem at 8% 58%,#9bc94d0d,transparent 72%),linear-gradient(180deg,#0b0d09,#090b08 55%,#0d100b);background-attachment:fixed}
+.home .header{background:linear-gradient(180deg,#0b0d09f2,#0b0d09d9);backdrop-filter:blur(16px);border-bottom:1px solid #d7e7c31a;box-shadow:0 12px 35px #0005}
+.home .brand,.home .menu a{color:#f0f1e9}
+.home .menu b,.home .hero h1 em,.home .intro h2 em,.home .work-heading h2 em,.home .principle-main h2 em,.home .contact h2 em{color:#c8f169}
+.home .concept-note{background:#050604;color:#aab09d;border-bottom:1px solid #c8f16930}
+.home .hero{background:#10140c;box-shadow:0 35px 110px #0009}
+.home .hero-shade{background:linear-gradient(90deg,#050704e8 0%,#080b06a8 48%,#080b0608 100%),linear-gradient(0deg,#050704a8,transparent 42%)}
+.home .hero-kicker,.home .hero-index{color:#e3e9d8}
+.home .hero-bottom p{color:#d1d6c9}
+.home .discover{border-color:#c8f16980}
+.home .discover span{color:#c8f169}
+.home .intro,.home .principles{background:transparent;color:#eeeee7;border-color:#c8f16920}
+.home .eyebrow{color:#c8f169}
+.home .eyebrow span{color:#858c7c}
+.home .intro-side p{color:#b2b7aa}
+.home .intro-side span{color:#858c7c}
+.home .work{background:linear-gradient(180deg,#11150e,#0d100b 72%,#0a0c09);color:#eeeee7;border-top:1px solid #c8f16922;border-bottom:1px solid #c8f16920}
+.home .work:before{background:radial-gradient(ellipse at 50% 0%,#c8f1690c,transparent 68%)}
+.home .work-count,.home .project-meta{color:#9ba091}
+.home .project-meta h3{color:#f0f1e9}
+.home .project-visual{background:#171c12;border-color:#dce9cb24;outline-color:#c8f16930;box-shadow:0 28px 80px #0009}
+.home .project-visual:before{border-color:#c8f16940}
+.home .project-visual:after{background:linear-gradient(145deg,#ffffff18,transparent 28%,transparent 72%,#0008)}
+.home .project-meta{border-color:#c8f16928}
+.home .view-project{border-color:#c8f169a0;color:#f4f5ed;background:#080b08a6;backdrop-filter:blur(8px)}
+.home .interlude{background:#11150e;border-color:#c8f16930;outline-color:#c8f16930;box-shadow:0 40px 110px #000b}
+.home .interlude-caption span{background:#080b08a8;border-color:#c8f16955;color:#e9f0dc}
+.home .principle-main:before{background:linear-gradient(transparent,#c8f16945,transparent)}
+.home .principle-list p{color:#e4e8dc;border-color:#c8f16930;background:linear-gradient(90deg,#c8f1690b,transparent);box-shadow:0 -1px #c8f16930}
+.home .principle-list p span{color:#c8f169}
+.home .principle-list p:hover{color:#c8f169}
+.home .contact{background:radial-gradient(ellipse 38rem 28rem at 76% 52%,#b8ed561b,transparent 72%),linear-gradient(135deg,#11160d,#090b08 65%);color:#f0f1e9;border-top:1px solid #c8f16930}
+.home .contact:before{background:linear-gradient(90deg,transparent,#c8f16955,transparent)}
+.home .contact:after{color:#c8f1690c}
+.home .contact>a{color:#f0f1e9;border-color:#c8f169}
+.home .contact>a span{color:#c8f169}
+.home .contact small{color:#929989}
+.home footer{background:#050604;color:#929989;border-top:1px solid #c8f16925}
+.home footer .brand,.home footer>a:last-child{color:#f0f1e9}
+.home .reveal{will-change:transform}
+@media(max-width:700px){.home .menu{background:#0b0d09;border-color:#c8f16930}.home .menu a{color:#f0f1e9}}
+@media(prefers-reduced-motion:reduce){.home{background-attachment:scroll}}
