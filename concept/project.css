@@ -90,3 +90,18 @@ body.project-page,.project-page{background-color:#090b08;color:#eeeee7;backgroun
 .project-page footer .brand,.project-page footer>a:last-child{color:#f0f1e9}
 @media(max-width:700px){.project-page .project-intro>div:last-child{background:linear-gradient(145deg,#ffffff0d,#c8f16905);border-color:#c8f16926}}
 @media(prefers-reduced-motion:reduce){.project-page{background-attachment:scroll}}
+
+
+/* CUSTOM CURSOR — restrained lime halo with a soft trailing ring */
+@media(hover:hover) and (pointer:fine){
+  .home,.project-page{cursor:none}
+  .home a,.home button,.project-page a,.project-page button{cursor:none}
+  .nor-cursor{position:fixed;inset:0;z-index:9999;pointer-events:none;mix-blend-mode:normal}
+  .nor-cursor-dot,.nor-cursor-ring{position:fixed;left:0;top:0;display:block;border-radius:50%;pointer-events:none}
+  .nor-cursor-dot{width:5px;height:5px;background:#d5ff83;box-shadow:0 0 12px #c8f169a8;z-index:2}
+  .nor-cursor-ring{width:34px;height:34px;border:1px solid #c8f169a8;background:#c8f1690b;box-shadow:0 0 24px #c8f16918,inset 0 0 12px #c8f1690b;transition:width .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,opacity .2s}
+  .nor-cursor.is-hover .nor-cursor-ring{width:58px;height:58px;background:#c8f16918;border-color:#d5ff83;box-shadow:0 0 35px #c8f16935,inset 0 0 18px #c8f16916}
+  .nor-cursor.is-down .nor-cursor-ring{width:24px;height:24px;background:#c8f16945}
+  .nor-cursor.is-hidden{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.nor-cursor{display:none!important}}
