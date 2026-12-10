@@ -44,3 +44,30 @@ body.lightbox-open{overflow:hidden}.image-lightbox{position:fixed;inset:0;z-inde
 .home .principle-list p:hover{transform:translateX(9px);color:#7f654d}
 @media(max-width:700px){.home .hero-image{transform:none}.home .project:hover .project-visual{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.home .project-visual,.home .project-visual img,.home .principle-list p{transition:none}}
+
+
+/* DEPTH PASS — Atelier Nør overview */
+.home .hero{isolation:isolate;perspective:1500px}
+.home .hero-image{box-shadow:0 38px 100px #1115}
+.home .hero-image:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(135deg,#fff3,transparent 25%,transparent 72%,#0004)}
+.home .hero-copy{z-index:2}
+.home .intro-body{position:relative}
+.home .intro-body:after{content:"";position:absolute;right:-2vw;top:-40px;width:1px;height:calc(100% + 80px);background:linear-gradient(transparent,#88765f55,transparent)}
+.home .work{position:relative;isolation:isolate}
+.home .work:before{content:"";position:absolute;inset:0 0 auto;height:42%;pointer-events:none;background:linear-gradient(180deg,#fff4,transparent)}
+.home .project-large{transform:translateZ(20px)}
+.home .project-grid{perspective:1200px}
+.home .project-grid .project:first-child{transform:translateY(-18px) translateZ(12px)}
+.home .project-grid .project-lower{transform:translateY(24px) translateZ(-10px)}
+.home .project-visual{box-shadow:0 30px 75px #28271f35}
+.home .project-meta{position:relative}
+.home .interlude{box-shadow:0 40px 100px #1114}
+.home .interlude img{transform:scale(1.025)}
+.home .principle-main{position:relative}
+.home .principle-main:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#9b765455,transparent)}
+.home .principle-list{position:relative;z-index:1}
+.home .principle-list p{padding:22px 16px;background:linear-gradient(90deg,#fff6,transparent);box-shadow:0 -1px #9b765544}
+.home .contact{position:relative;isolation:isolate}
+.home .contact:after{content:"NØR";position:absolute;right:5vw;bottom:2vw;font:clamp(100px,22vw,300px)/.8 Georgia,serif;color:#9b76540c;pointer-events:none}
+@media(max-width:700px){.home .intro-body:after,.home .principle-main:before{display:none}.home .project-grid .project:first-child,.home .project-grid .project-lower{transform:none}.home .project-large{transform:none}}
+@media(prefers-reduced-motion:reduce){.home .interlude img{transform:none}}
