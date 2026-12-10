@@ -53,3 +53,89 @@ if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>e
     p.addEventListener("animationend",()=>{p.remove();active=Math.max(0,active-1);},{once:true});
   },{passive:true});
 })();
+
+
+/* Zelintir signature motion — cursor aura, parallax, magnetic imagery, one-time intro */
+(()=>{
+  const fine=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // A soft pool of lime light follows the custom cursor with a little inertia.
+  if(fine&&!reduced){
+    const cursor=document.querySelector(".nor-cursor");
+    if(cursor&&!cursor.querySelector(".cursor-aura")){
+      const aura=document.createElement("span");
+      aura.className="cursor-aura";
+      cursor.prepend(aura);
+      let x=-200,y=-200,ax=-200,ay=-200,frame=0;
+      document.addEventListener("pointermove",e=>{
+        x=e.clientX;y=e.clientY;
+        if(!frame) frame=requestAnimationFrame(function drift(){
+          ax+=(x-ax)*.11;ay+=(y-ay)*.11;
+          aura.style.transform=`translate3d(${ax}px,${ay}px,0) translate(-50%,-50%)`;
+          if(Math.abs(x-ax)+Math.abs(y-ay)>.35) frame=requestAnimationFrame(drift);
+          else frame=0;
+        });
+      },{passive:true});
+    }
+  }
+
+  // Scroll parallax: independent image layers move only a few pixels.
+  const parallax=document.querySelectorAll(".hero-image,.visual-card img,.visual-wide img,.concept-feature-image img,.project-visual img,.project-hero>img,.gallery img,.interlude img");
+  if(parallax.length&&!reduced){
+    let scheduled=false;
+    const update=()=>{
+      const vh=window.innerHeight||800;
+      parallax.forEach(el=>{
+        const r=el.getBoundingClientRect();
+        if(r.bottom<0||r.top>vh)return;
+        const progress=(r.top+r.height*.5-vh*.5)/vh;
+        el.style.setProperty("--scroll-depth",(-progress*(fine?13:7)).toFixed(2)+"px");
+      });
+      scheduled=false;
+    };
+    const onScroll=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update);}};
+    window.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",onScroll,{passive:true});
+    update();
+  }
+
+  // Magnetic image cards: restrained 3–4px movement, never affecting layout.
+  if(fine&&!reduced){
+    document.querySelectorAll(".visual-card,.concept-feature-image,.project-visual,.gallery figure").forEach(card=>{
+      card.addEventListener("pointermove",e=>{
+        const r=card.getBoundingClientRect();
+        const mx=((e.clientX-r.left)/r.width-.5)*7;
+        const my=((e.clientY-r.top)/r.height-.5)*7;
+        card.style.setProperty("--mag-x",mx.toFixed(2)+"px");
+        card.style.setProperty("--mag-y",my.toFixed(2)+"px");
+        const img=card.querySelector("img");
+        if(img){
+          img.style.setProperty("--image-x",(-mx*.65).toFixed(2)+"px");
+          img.style.setProperty("--image-y",(-my*.65).toFixed(2)+"px");
+        }
+      },{passive:true});
+      card.addEventListener("pointerleave",()=>{
+        card.style.setProperty("--mag-x","0px");
+        card.style.setProperty("--mag-y","0px");
+        const img=card.querySelector("img");
+        if(img){img.style.setProperty("--image-x","0px");img.style.setProperty("--image-y","0px");}
+      });
+    });
+  }
+
+  // Short wordmark reveal once per browser tab session.
+  if(!reduced){
+    try{
+      if(!sessionStorage.getItem("zelintir-intro-seen")){
+        sessionStorage.setItem("zelintir-intro-seen","1");
+        const intro=document.createElement("div");
+        intro.className="studio-intro";
+        intro.setAttribute("aria-hidden","true");
+        intro.innerHTML='<div class="studio-intro-mark">ZELINTIR<span>®</span></div><div class="studio-intro-caption">INDEPENDENT DIGITAL STUDIO · FEZ, MOROCCO</div>';
+        document.body.appendChild(intro);
+        intro.addEventListener("animationend",()=>intro.remove(),{once:true});
+      }
+    }catch(e){}
+  }
+})();
