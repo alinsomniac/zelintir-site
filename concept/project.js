@@ -119,7 +119,7 @@ document.querySelectorAll("img").forEach(img=>{img.addEventListener("error",()=>
         intro.setAttribute("aria-hidden","true");
         intro.innerHTML='<div class="studio-intro-mark">ZELINTIR<span>®</span></div><div class="studio-intro-caption">INDEPENDENT DIGITAL STUDIO · FEZ, MOROCCO</div>';
         document.body.appendChild(intro);
-        intro.addEventListener("animationend",()=>intro.remove(),{once:true});
+        intro.addEventListener("animationend",e=>{if(e.target===intro)intro.remove();});
       }
     }catch(e){}
   }
