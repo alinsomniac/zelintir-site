@@ -276,3 +276,55 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
   .snohetta-copy .concept-link{width:100%;min-height:62px;padding:0 17px;font-size:9px;gap:14px}
 }
 @media(prefers-reduced-motion:reduce){.snohetta-copy .concept-link,.snohetta-copy .concept-link span{transition:none}}
+
+
+/* Atelier Nør study CTA — match the prominent lime action */
+.concept-feature-copy .concept-link{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(24px,4vw,54px);
+  min-height:58px;
+  margin-top:24px;
+  padding:0 20px;
+  border:1px solid var(--acid);
+  border-radius:3px;
+  background:var(--acid);
+  color:#11140f;
+  font:600 10px var(--mono);
+  letter-spacing:.12em;
+  text-decoration:none;
+  box-shadow:0 8px 28px #c8f16920,inset 0 1px #ffffff65;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s,color .28s;
+  cursor:pointer;
+}
+.concept-feature-copy .concept-link span{
+  display:grid;
+  place-items:center;
+  width:29px;height:29px;
+  border-radius:50%;
+  background:#11140f;
+  color:var(--acid);
+  font-size:17px;
+  transition:transform .28s,background .28s,color .28s;
+}
+.concept-feature-copy .concept-link:hover,
+.concept-feature-copy .concept-link:focus-visible{
+  transform:translateY(-4px);
+  background:#d9ff91;
+  color:#090b08;
+  box-shadow:0 14px 42px #c8f16945,0 0 0 5px #c8f16918;
+  outline:none;
+}
+.concept-feature-copy .concept-link:hover span,
+.concept-feature-copy .concept-link:focus-visible span{
+  transform:translate(3px,-2px);
+  background:#090b08;
+  color:#d9ff91;
+}
+.concept-feature-copy .concept-link:active{transform:translateY(-1px) scale(.985)}
+@media(max-width:700px){
+  .concept-feature-copy .concept-link{width:100%;min-height:62px;padding:0 17px;font-size:9px;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){.concept-feature-copy .concept-link,.concept-feature-copy .concept-link span{transition:none}}
