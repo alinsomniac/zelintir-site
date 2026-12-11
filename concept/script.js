@@ -2,14 +2,7 @@
 const toggle=document.querySelector(".menu-toggle"),menu=document.querySelector(".menu");
 toggle.addEventListener("click",()=>{const open=menu.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
 menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{menu.classList.remove("open");toggle.setAttribute("aria-expanded","false");}));
-// Assign the shared transition name only to the card the visitor actually opens.
-document.querySelectorAll(".project-visual").forEach(link=>{
-  link.addEventListener("click",()=>{
-    if(!("startViewTransition" in document)) return;
-    const image=link.querySelector("img");
-    if(image) image.style.viewTransitionName="project-visual";
-  });
-});
+
 const targets=document.querySelectorAll(".intro-body,.work-heading,.project,.interlude,.principle-main,.contact h2,.contact>a");
 targets.forEach(el=>el.classList.add("reveal"));
 if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");io.unobserve(entry.target);}}),{threshold:.12});targets.forEach(el=>io.observe(el));}else{targets.forEach(el=>el.classList.add("visible"));}
@@ -138,4 +131,36 @@ if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>e
       }
     }catch(e){}
   }
+})();
+
+
+/* Cross-document project transitions, return-image matching and type reveals */
+(()=>{
+ const links=[...document.querySelectorAll(".project-visual")];
+ // Match the clicked project image with the hero image on its case-study page.
+ links.forEach(link=>link.addEventListener("click",()=>{
+   const img=link.querySelector("img");
+   if(img)img.style.viewTransitionName="project-visual";
+ }));
+ // When returning from a case study, match its hero image to the corresponding card.
+ try{
+   const returnTo=sessionStorage.getItem("nor-return-project");
+   if(returnTo){
+     const target=links.find(link=>link.getAttribute("href")===returnTo);
+     const img=target?.querySelector("img");
+     if(img)img.style.viewTransitionName="project-visual";
+     sessionStorage.removeItem("nor-return-project");
+   }
+ }catch(e){}
+ // Match the Zelintir concept preview to the Atelier Nør hero.
+ const conceptHero=document.querySelector(".hero-image img");
+ if(conceptHero)conceptHero.style.viewTransitionName="concept-feature";
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const headings=document.querySelectorAll("main h1,main h2,main h3");
+ if(!reduce&&"IntersectionObserver"in window){
+   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.add("is-type-visible");io.unobserve(entry.target);}
+   }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+   headings.forEach((el,i)=>{el.classList.add("type-reveal");el.style.setProperty("--type-delay",Math.min(i*.045,.27)+"s");io.observe(el);});
+ }else headings.forEach(el=>el.classList.add("is-type-visible"));
 })();
