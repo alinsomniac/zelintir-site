@@ -394,3 +394,60 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
   .visual-closing-line{margin-top:32px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.visual-grid-editorial .visual-card,.visual-grid-editorial .visual-card img{transition:none}}
+
+
+/* IMAGE REVEAL — alternate architectural views on hover / tap */
+.visual-grid-editorial .visual-card{cursor:pointer;isolation:isolate}
+.visual-grid-editorial .visual-card .visual-image-main,
+.visual-grid-editorial .visual-card .visual-image-alt{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+.visual-grid-editorial .visual-card .visual-image-main{
+  z-index:0;transition:transform 1.15s cubic-bezier(.16,1,.3,1),filter .8s,opacity .85s;
+}
+.visual-grid-editorial .visual-card .visual-image-alt{
+  z-index:1;opacity:1;clip-path:inset(0 0 0 100%);
+  transform:scale(1.09);
+  transition:clip-path .95s cubic-bezier(.2,.8,.2,1),transform 1.25s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.visual-grid-editorial .visual-card:before{
+  content:"";position:absolute;z-index:2;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,#c8f16918,transparent 45%,#080a0722);
+  opacity:0;transition:opacity .7s;
+}
+.visual-grid-editorial .visual-card .image-swap-cue{
+  position:absolute;z-index:4;top:18px;right:18px;display:flex;align-items:center;gap:14px;
+  padding:10px 12px;border:1px solid #ffffff55;background:#10130f70;
+  color:#f2f3ec;backdrop-filter:blur(10px);
+  font:8px var(--mono);letter-spacing:.13em;
+  opacity:0;transform:translateY(-7px);
+  transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.visual-grid-editorial .visual-card .image-swap-cue b{
+  display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:var(--acid);color:#10130f;font:13px var(--sans);
+}
+.visual-grid-editorial .visual-card:hover .visual-image-alt,
+.visual-grid-editorial .visual-card.is-alt .visual-image-alt,
+.visual-grid-editorial .visual-card:focus-visible .visual-image-alt{
+  clip-path:inset(0 0 0 0);transform:scale(1.015);
+}
+.visual-grid-editorial .visual-card:hover .visual-image-main,
+.visual-grid-editorial .visual-card.is-alt .visual-image-main,
+.visual-grid-editorial .visual-card:focus-visible .visual-image-main{transform:scale(1.055);filter:brightness(.72) saturate(.82)}
+.visual-grid-editorial .visual-card:hover:before,
+.visual-grid-editorial .visual-card.is-alt:before,
+.visual-grid-editorial .visual-card:focus-visible:before{opacity:1}
+.visual-grid-editorial .visual-card:hover .image-swap-cue,
+.visual-grid-editorial .visual-card.is-alt .image-swap-cue,
+.visual-grid-editorial .visual-card:focus-visible .image-swap-cue{opacity:1;transform:translateY(0)}
+.visual-grid-editorial .visual-card figcaption{z-index:5}
+@media(hover:none){
+  .visual-grid-editorial .visual-card .image-swap-cue{opacity:.9;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .visual-grid-editorial .visual-card .visual-image-main,
+  .visual-grid-editorial .visual-card .visual-image-alt,
+  .visual-grid-editorial .visual-card .image-swap-cue{transition:none}
+}
