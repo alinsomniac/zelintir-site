@@ -565,3 +565,36 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
   .visual-grid-editorial .visual-card .visual-image-alt{filter:none}
   .visual-grid-editorial .visual-card{transition:none}
 }
+
+
+/* HERO WORD — restrained editorial light sweep on “better” */
+.hero h1 em{
+  display:inline-block;
+  color:transparent;
+  background:linear-gradient(105deg,
+    #c8f169 0%,
+    #c8f169 37%,
+    #e8ffb8 47%,
+    #ffffff 50%,
+    #dfff9e 53%,
+    #c8f169 64%,
+    #c8f169 100%);
+  background-size:260% 100%;
+  background-position:100% 0;
+  -webkit-background-clip:text;
+  background-clip:text;
+  animation:better-light-sweep 7.5s cubic-bezier(.4,0,.2,1) infinite;
+  will-change:background-position;
+}
+@keyframes better-light-sweep{
+  0%,68%,100%{background-position:100% 0}
+  82%{background-position:0 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero h1 em{
+    animation:none;
+    background:none;
+    color:var(--acid);
+    -webkit-text-fill-color:var(--acid);
+  }
+}
