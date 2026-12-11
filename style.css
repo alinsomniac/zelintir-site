@@ -191,3 +191,36 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
 .email-link span{color:#c8f169;flex:0 0 auto}
 .signature-footer .footer-contact>a{display:inline-flex;align-items:center;gap:20px;white-space:nowrap;overflow:visible;padding-right:8px}
 .signature-footer .footer-contact>a b{margin-left:0;flex:0 0 auto}
+
+
+/* Snøhetta feature — match the black and lime redesign palette */
+.snohetta-feature{
+  background:radial-gradient(ellipse 30rem 26rem at 78% 45%,#c8f16912,transparent 72%),linear-gradient(145deg,#20231f,#171916 68%);
+  color:var(--text);
+  border-top:1px solid #ffffff14;
+  border-bottom:1px solid #ffffff14;
+  position:relative;
+  isolation:isolate;
+}
+.snohetta-feature:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,#ffffff05,transparent 42%,#c8f16906);
+}
+.snohetta-visual{
+  background:#11140f;
+  border:1px solid #ffffff24;
+  box-shadow:0 30px 85px #0007;
+}
+.snohetta-visual:after{
+  content:"";position:absolute;inset:12px;border:1px solid #ffffff25;pointer-events:none;
+}
+.snohetta-visual>span{background:#10130fbd;color:#e9e9df;border:1px solid #ffffff24;backdrop-filter:blur(8px)}
+.snohetta-copy .section-label{color:var(--acid)}
+.snohetta-copy .eyebrow{color:var(--muted)}
+.snohetta-copy h2{color:var(--text)}
+.snohetta-copy h2 em{color:var(--acid)}
+.snohetta-copy>p:not(.eyebrow){color:#aeb3a7}
+.snohetta-copy .snohetta-disclaimer{color:#858d7d;border-left-color:#c8f16966}
+.snohetta-copy .concept-link{color:var(--text);border-bottom-color:var(--acid)}
+.snohetta-copy .concept-link span{color:var(--acid)}
+.snohetta-feature:hover .snohetta-visual{box-shadow:0 38px 100px #0009}
