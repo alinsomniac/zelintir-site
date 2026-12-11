@@ -76,12 +76,13 @@ header{position:fixed;z-index:100;top:0;left:0;width:100%;padding:23px 0;transit
 /* Editorial entrance motion for every major heading */
 .section-head h2,.intro-title,.manifesto h2,.contact h2,.quote blockquote{opacity:0;transform:translateY(28px);filter:blur(5px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.75,.15,1),filter .9s ease}
 .section-head.reveal.visible h2,.intro-grid .reveal.visible .intro-title,.manifesto-grid .reveal.visible h2,.contact-grid .reveal.visible h2,.quote.reveal.visible blockquote,.quote .reveal.visible blockquote{opacity:1;transform:translateY(0);filter:blur(0)}
-.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{display:inline-block;animation:headingAccent 5.2s ease-in-out infinite;background-image:linear-gradient(110deg,var(--acid) 0 42%,#f6ffd9 49%,#fff 51%,var(--acid) 58%);background-size:240% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{display:inline-block;animation:headingAccent 4.4s ease-in-out infinite,headingGlow 2.8s ease-in-out infinite alternate;background-image:linear-gradient(110deg,#c8f169 0%,#d9ff83 35%,#ffffff 50%,#dfff9a 58%,#c8f169 100%);background-size:240% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #c8f169cc) drop-shadow(0 0 13px #c8f16999) drop-shadow(0 0 28px #a8e94d66)}
 @keyframes headingAccent{0%,28%{background-position:100% 0}78%,100%{background-position:0 0}}
+@keyframes headingGlow{from{filter:drop-shadow(0 0 4px #c8f169aa) drop-shadow(0 0 11px #c8f16977) drop-shadow(0 0 20px #a8e94d44)}to{filter:drop-shadow(0 0 8px #dfff83) drop-shadow(0 0 20px #c8f169dd) drop-shadow(0 0 38px #a8e94daa)}}
 .section-head.reveal.visible h2{transition-delay:.12s}
 .section-head.reveal.visible p{animation:headingCopyIn .85s .24s both}
 @keyframes headingCopyIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.section-head h2,.intro-title,.manifesto h2,.contact h2,.quote blockquote{opacity:1;transform:none;filter:none}.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{animation:none;background:none;-webkit-text-fill-color:var(--acid)}}
+@media(prefers-reduced-motion:reduce){.section-head h2,.intro-title,.manifesto h2,.contact h2,.quote blockquote{opacity:1;transform:none;filter:none}.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{animation:none;background:none;-webkit-text-fill-color:var(--acid);filter:drop-shadow(0 0 5px #c8f16999)}}
 
 </style>
 </head>
