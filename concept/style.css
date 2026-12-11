@@ -230,3 +230,11 @@ body.home,.home{background-color:#090b08;color:#eeeee7;background-image:radial-g
 /* Header contact detail */
 .menu .talk-link{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.menu .talk-link b{display:inline;color:#9b7654}.menu .talk-email{font:8px var(--mono);letter-spacing:.04em;color:#77776e;transition:color .25s}.menu .talk-link:hover .talk-email{color:#9b7654}
 @media(max-width:700px){.menu .talk-link{gap:6px}.menu .talk-email{font-size:9px}}
+
+.menu .talk-link{display:inline-flex;flex-direction:row;align-items:center;gap:10px;color:#080a07;white-space:nowrap;padding-right:5px;overflow:visible}
+.menu .talk-link b{color:#080a07;margin:0;flex:0 0 auto}
+.menu .talk-email{display:block;color:#080a07}
+.menu .talk-link:hover .talk-email{color:#080a07}
+.home .contact>a{display:inline-flex;align-items:center;gap:24px;background:#080a07;color:#f2f1ea!important;border:1px solid #080a07;padding:16px 20px 16px 22px;white-space:nowrap;overflow:visible}
+.home .contact>a span{color:#c8f169;margin:0;flex:0 0 auto}
+@media(max-width:700px){.menu .talk-link{display:flex;flex-wrap:wrap;gap:8px;padding-right:8px}.home .contact>a{gap:14px;padding:15px 16px;white-space:normal}}
