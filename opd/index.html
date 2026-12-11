@@ -50,6 +50,39 @@ header{position:fixed;z-index:100;top:0;left:0;width:100%;padding:23px 0;transit
 @media(max-width:520px){.opd-mark{gap:7px}.opd-mark .sq{width:31px;height:31px}.opd-intro-word{font-size:17px;letter-spacing:.3em}.opd-intro-sub{font-size:8px;letter-spacing:.16em}}
 @media(prefers-reduced-motion:reduce){.opd-mark .sq,.opd-mark .sq:after,.opd-intro-word,.opd-intro-sub{animation:none;opacity:1;transform:none}.opd-mark .sq:after{transform:scaleY(1)}}
 
+
+/* Stronger recognition presentation */
+.recognition{position:relative;background:linear-gradient(180deg,#11130f 0%,#151a12 100%);overflow:hidden}
+.recognition:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#c8f16988,transparent)}
+.recognition .section-head{margin-bottom:58px}
+.recognition .section-head h2{max-width:760px}
+.recognition-row{gap:16px}
+.award{position:relative;min-height:285px;padding:30px 26px 26px;background:linear-gradient(145deg,#22291e,#181d16 72%);border:1px solid #424d37;border-top:2px solid #c8f169;transition:transform .45s cubic-bezier(.2,.7,.1,1),border-color .4s,background .4s}
+.award:hover{transform:translateY(-8px);border-color:#c8f169;background:linear-gradient(145deg,#2a3422,#1a2018 75%)}
+.award .year{display:inline-flex;align-items:center;gap:8px;color:#c8f169;font:11px var(--mono);letter-spacing:.16em}
+.award .year i{font-style:normal;color:#75836a}
+.award h3{font:600 clamp(23px,2.2vw,30px)/1.08 var(--display);letter-spacing:-.045em;margin:38px 0 15px;color:#f4f5ed}
+.award p{font-size:13px;line-height:1.8;color:#c2cabb;max-width:330px}
+.award-mark{display:block;margin-top:28px;padding-top:15px;border-top:1px solid #424b3b;color:#a7b19c;font:9px var(--mono);letter-spacing:.13em}
+.quote{background:radial-gradient(ellipse at 78% 50%,#3a482c 0%,#20251d 45%,#191e17 100%);border-top:1px solid #414b38;border-bottom:1px solid #414b38}
+.quote blockquote{color:#f5f6ef;text-wrap:balance}
+.quote-by{margin-top:48px;align-items:center}
+.quote-line{width:48px;height:2px;flex:0 0 48px;box-shadow:0 0 14px #c8f16966}
+.quote-attribution{display:flex;flex-direction:column;gap:8px}
+.quote-by strong{display:block;font:700 clamp(20px,2vw,26px) var(--display);letter-spacing:-.025em;color:#f8f9f2;line-height:1.1}
+.quote-by span{display:block;color:#d3ddc8;font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;line-height:1.6}
+@media(max-width:900px){.award{min-height:270px;padding:25px 20px}.award h3{font-size:24px}}
+@media(max-width:620px){.recognition{padding:88px 0}.recognition .section-head{margin-bottom:35px}.recognition-row{gap:13px}.award{min-height:0;padding:25px 22px}.award h3{margin:27px 0 12px;font-size:27px}.award-mark{margin-top:22px}.quote-by{margin-top:34px}.quote-line{width:30px;flex-basis:30px}.quote-by span{font-size:9px;letter-spacing:.1em}}
+/* Editorial entrance motion for every major heading */
+.section-head h2,.intro-title,.manifesto h2,.contact h2,.quote blockquote{opacity:0;transform:translateY(28px);filter:blur(5px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.75,.15,1),filter .9s ease}
+.section-head.reveal.visible h2,.intro-grid .reveal.visible .intro-title,.manifesto-grid .reveal.visible h2,.contact-grid .reveal.visible h2,.quote.reveal.visible blockquote,.quote .reveal.visible blockquote{opacity:1;transform:translateY(0);filter:blur(0)}
+.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{display:inline-block;animation:headingAccent 5.2s ease-in-out infinite;background-image:linear-gradient(110deg,var(--acid) 0 42%,#f6ffd9 49%,#fff 51%,var(--acid) 58%);background-size:240% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes headingAccent{0%,28%{background-position:100% 0}78%,100%{background-position:0 0}}
+.section-head.reveal.visible h2{transition-delay:.12s}
+.section-head.reveal.visible p{animation:headingCopyIn .85s .24s both}
+@keyframes headingCopyIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.section-head h2,.intro-title,.manifesto h2,.contact h2,.quote blockquote{opacity:1;transform:none;filter:none}.section-head h2 em,.intro-title em,.manifesto h2 em,.contact h2 em,.quote blockquote em{animation:none;background:none;-webkit-text-fill-color:var(--acid)}}
+
 </style>
 </head>
 <body>
@@ -77,11 +110,11 @@ header{position:fixed;z-index:100;top:0;left:0;width:100%;padding:23px 0;transit
 <div class="service reveal"><span class="n">06 / PERFORMANCE</span><span class="arrow">↗</span><h3>Sustainability</h3><p>Climate-responsive strategies, environmental thinking and technology integration.</p></div>
 </div></div></section>
 <section class="recognition" id="studio"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">05 / Recognition</div><h2>Work that travels<br><em style="font:italic 400 1em var(--serif);color:var(--acid)">beyond its place.</em></h2></div><p>Selected recognition and milestones connected to the studio and its projects.</p></div><div class="recognition-row">
-<div class="award reveal"><span class="year">2024 · WINNER</span><h3>Luxury Lifestyle Awards</h3><p>Best Luxury Sustainable Single Residence Architecture — Sunken Heaven Villa, Dubai.</p></div>
-<div class="award reveal"><span class="year">2024 · RECOGNITION</span><h3>Top 100 Luxury Architects</h3><p>OPD Architectural Consultant featured among the Top 100 Luxury Architects of the World.</p></div>
-<div class="award reveal"><span class="year">ARCHITECTURE · AWARD</span><h3>2A Continental Awards</h3><p>Recognition associated with the CBE Museum project in Addis Ababa.</p></div>
+<div class="award reveal"><span class="year">2024 <i>·</i> WINNER</span><h3>Luxury Lifestyle<br>Awards</h3><p>Best Luxury Sustainable Single Residence Architecture — Sunken Heaven Villa, Dubai.</p><span class="award-mark">01 / INTERNATIONAL RECOGNITION</span></div>
+<div class="award reveal"><span class="year">2024 <i>·</i> FEATURED</span><h3>Top 100 Luxury<br>Architects</h3><p>OPD Architectural Consultant featured among the Top 100 Luxury Architects of the World.</p><span class="award-mark">02 / GLOBAL SELECTION</span></div>
+<div class="award reveal"><span class="year">ARCHITECTURE <i>·</i> AWARD</span><h3>2A Continental<br>Awards</h3><p>Recognition associated with the CBE Museum project in Addis Ababa.</p><span class="award-mark">03 / PROJECT RECOGNITION</span></div>
 </div></div></section>
-<section class="quote"><div class="wrap reveal"><div class="eyebrow">A note on design</div><blockquote>“Every project begins with an exploration of place: its culture, history, climate and <em>spirit.</em>”</blockquote><div class="quote-by"><span class="quote-line"></span><div><strong>Amir Akhlaghi</strong><span>Founder · OPD Architectural Consultant</span></div></div></div></section>
+<section class="quote"><div class="wrap reveal"><div class="eyebrow">A note on design</div><blockquote>“Every project begins with an exploration of place: its culture, history, climate and <em>spirit.</em>”</blockquote><div class="quote-by"><span class="quote-line"></span><div class="quote-attribution"><strong>Amir Akhlaghi</strong><span>FOUNDER &amp; PRINCIPAL · OPD ARCHITECTURAL CONSULTANT</span></div></div></div></section>
 <section class="contact" id="contact"><div class="wrap"><div class="contact-grid"><div class="reveal"><div class="eyebrow">06 / Start a conversation</div><h2>Begin with<br>the <em>place.</em></h2><p class="contact-lead">Have a site, a question or an idea taking shape? Tell us what you are considering. We would be glad to hear about it.</p><a class="btn" style="margin-top:28px" href="mailto:info@opd.ae">Write to the studio <span>↗</span></a></div><div class="contact-info reveal"><div class="contact-item"><span>Email</span><a href="mailto:info@opd.ae">info@opd.ae</a></div><div class="contact-item"><span>Telephone</span><a href="tel:+97142211011">+971 4 221 1011</a><p style="font-size:14px;color:var(--muted);margin-top:8px">+971 55 572 0202</p></div><div class="contact-item"><span>Studio</span><p>1606 Latifa Tower<br>Sheikh Zayed Road, Dubai, UAE</p></div><div class="contact-item"><span>Office</span><p>Office 2211, Concord Tower<br>Dubai Media City, UAE</p></div></div></div><div class="contact-bottom"><span>© OPD Architectural Consultant LLC · Dubai · Since 2006</span><span>Independent digital experience study by <a href="https://zelintir.pages.dev/" target="_blank" rel="noopener">Zelintir ↗</a></span></div></div></section>
 </main>
 <script>
