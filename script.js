@@ -168,3 +168,45 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
     });
   });
 })();
+
+
+/* Liquid displacement on alternate gallery images */
+(()=>{
+  const cards=[...document.querySelectorAll(".visual-grid-editorial .visual-card")];
+  if(!cards.length||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("aria-hidden","true");
+  svg.setAttribute("width","0");
+  svg.setAttribute("height","0");
+  svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+  svg.innerHTML='<filter id="zelintir-liquid-warp" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .024" numOctaves="2" seed="13" result="liquidNoise"/><feDisplacementMap in="SourceGraphic" in2="liquidNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  document.body.appendChild(svg);
+  const displacement=svg.querySelector("feDisplacementMap");
+  let frame=0;
+  const animate=(from,to,duration)=>{
+    cancelAnimationFrame(frame);
+    const start=performance.now();
+    const tick=now=>{
+      const t=Math.min(1,(now-start)/duration);
+      const eased=1-Math.pow(1-t,3);
+      displacement.setAttribute("scale",(from+(to-from)*eased).toFixed(2));
+      if(t<1)frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+  };
+  cards.forEach(card=>{
+    card.addEventListener("pointerenter",e=>{
+      if(e.pointerType==="touch")return;
+      animate(34,0,980);
+    });
+    card.addEventListener("pointerleave",e=>{
+      if(e.pointerType==="touch")return;
+      animate(0,25,620);
+    });
+    card.addEventListener("click",()=>{
+      if(window.matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+      animate( card.classList.contains("is-alt")?34:0, card.classList.contains("is-alt")?0:25, 850);
+    });
+  });
+})();
