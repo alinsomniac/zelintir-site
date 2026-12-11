@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
   }
 
   // Short wordmark reveal once per browser tab session.
-  if(!reduced){
+  {
     try{
       if(!sessionStorage.getItem("zelintir-intro-seen")){
         sessionStorage.setItem("zelintir-intro-seen","1");
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
         intro.setAttribute("aria-hidden","true");
         intro.innerHTML='<div class="studio-intro-mark">ZELINTIR<span>®</span></div><div class="studio-intro-caption">INDEPENDENT DIGITAL STUDIO · FEZ, MOROCCO</div>';
         document.body.appendChild(intro);
-        intro.addEventListener("animationend",e=>{if(e.target===intro)intro.remove();});
+        if(reduced){setTimeout(()=>intro.remove(),1100);}else{intro.addEventListener("animationend",e=>{if(e.target===intro)intro.remove();});}
       }
     }catch(e){}
   }
