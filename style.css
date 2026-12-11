@@ -170,3 +170,9 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
 .signature-footer .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:19px 6vw;border-top:1px solid #ffffff13;color:#737b6d;font:8px var(--mono);letter-spacing:.12em}
 .signature-footer .footer-bottom a{color:#d7dbd0;text-decoration:none}
 @media(max-width:700px){.signature-footer .footer-top{grid-template-columns:1fr 1fr;gap:42px 22px;padding:48px 7vw}.signature-footer .footer-brand{grid-column:1/-1}.signature-footer .footer-contact{grid-column:1/-1}.signature-footer .footer-bottom{padding:17px 7vw;flex-wrap:wrap;font-size:7px}.signature-footer .footer-bottom span:nth-child(2){display:none}}
+
+
+/* Named-image morphs between the portfolio preview and project pages */
+::view-transition-group(concept-feature){animation-duration:.9s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-image-pair(concept-feature){isolation:isolate}
+::view-transition-old(concept-feature),::view-transition-new(concept-feature){animation-duration:.9s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
