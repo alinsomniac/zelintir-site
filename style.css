@@ -602,3 +602,11 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
     filter:none;
   }
 }
+
+
+/* Prevent the italic terminal glyph in “better” from clipping */
+.hero h1 em{
+  padding-right:.13em;
+  margin-right:-.13em;
+  overflow:visible;
+}
