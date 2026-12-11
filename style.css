@@ -567,34 +567,38 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
 }
 
 
-/* HERO WORD — restrained editorial light sweep on “better” */
+
+
+/* HERO WORD — visible editorial light sweep */
 .hero h1 em{
   display:inline-block;
-  color:transparent;
-  background:linear-gradient(105deg,
-    #c8f169 0%,
-    #c8f169 37%,
-    #e8ffb8 47%,
+  color:var(--acid);
+  background-image:linear-gradient(108deg,
+    var(--acid) 0%,
+    var(--acid) 40%,
+    #efffc8 47%,
     #ffffff 50%,
-    #dfff9e 53%,
-    #c8f169 64%,
-    #c8f169 100%);
-  background-size:260% 100%;
+    #efffc8 53%,
+    var(--acid) 60%,
+    var(--acid) 100%);
+  background-size:300% 100%;
   background-position:100% 0;
   -webkit-background-clip:text;
   background-clip:text;
-  animation:better-light-sweep 7.5s cubic-bezier(.4,0,.2,1) infinite;
-  will-change:background-position;
+  -webkit-text-fill-color:transparent;
+  animation:better-light-sweep 4.8s ease-in-out infinite;
+  filter:drop-shadow(0 0 7px #c8f16922);
 }
 @keyframes better-light-sweep{
-  0%,68%,100%{background-position:100% 0}
-  82%{background-position:0 0}
+  0%,22%{background-position:100% 0}
+  72%,100%{background-position:0 0}
 }
 @media(prefers-reduced-motion:reduce){
   .hero h1 em{
     animation:none;
-    background:none;
+    background-image:none;
     color:var(--acid);
     -webkit-text-fill-color:var(--acid);
+    filter:none;
   }
 }
