@@ -125,3 +125,24 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
     }catch(e){}
   }
 })();
+
+
+/* Scroll-triggered editorial typography and shared-image navigation */
+(()=>{
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const headings=document.querySelectorAll("main h1,main h2,main h3");
+ if(!reduce&&"IntersectionObserver"in window){
+   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.add("is-type-visible");io.unobserve(entry.target);}
+   }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+   headings.forEach((el,i)=>{el.classList.add("type-reveal");el.style.setProperty("--type-delay",Math.min(i*.045,.27)+"s");io.observe(el);});
+ }else headings.forEach(el=>el.classList.add("is-type-visible"));
+
+ // Morph the independent concept preview into the Atelier Nør opening image.
+ document.querySelectorAll('.concept-feature a[href="/concept/"],.concept-feature a[href="concept/"]').forEach(link=>{
+   link.addEventListener("click",()=>{
+     const img=link.closest(".concept-feature")?.querySelector("img");
+     if(img)img.style.viewTransitionName="concept-feature";
+   });
+ });
+})();
