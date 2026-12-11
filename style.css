@@ -540,3 +540,28 @@ body{background-image:radial-gradient(ellipse 34rem 30rem at 84% 13%,#c8f16920 0
   .visual-grid-editorial .visual-card .visual-image-main,
   .visual-grid-editorial .visual-card .visual-image-alt{transform:none!important}
 }
+
+
+/* LIQUID GLASS IMAGE TRANSITION */
+.visual-grid-editorial .visual-card .visual-image-alt{
+  filter:url(#zelintir-liquid-warp) saturate(1.04) contrast(1.02);
+  will-change:clip-path,transform,filter;
+}
+.visual-grid-editorial .visual-card{
+  transition:transform .8s cubic-bezier(.16,1,.3,1),box-shadow .8s cubic-bezier(.16,1,.3,1);
+}
+.visual-grid-editorial .visual-card:after{
+  transition:opacity .8s,background .8s;
+}
+.visual-grid-editorial .visual-card:hover:after,
+.visual-grid-editorial .visual-card.is-alt:after{
+  background:linear-gradient(180deg,#080a0710 15%,#080a0740 55%,#080a07d9 100%);
+}
+.visual-grid-editorial .visual-card .image-swap-cue{
+  backdrop-filter:blur(16px) saturate(1.35);
+  box-shadow:0 8px 32px #0003,inset 0 1px #ffffff35;
+}
+@media(prefers-reduced-motion:reduce){
+  .visual-grid-editorial .visual-card .visual-image-alt{filter:none}
+  .visual-grid-editorial .visual-card{transition:none}
+}
