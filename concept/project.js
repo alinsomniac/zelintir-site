@@ -124,3 +124,22 @@ document.querySelectorAll("img").forEach(img=>{img.addEventListener("error",()=>
     }catch(e){}
   }
 })();
+
+
+/* Match the project hero to its card when navigating back to the portfolio. */
+(()=>{
+ const hero=document.querySelector(".project-hero>img");
+ const backLinks=document.querySelectorAll(".back,.project-end a[href*='#work']");
+ backLinks.forEach(link=>link.addEventListener("click",()=>{
+   if(hero)hero.style.viewTransitionName="project-visual";
+   try{sessionStorage.setItem("nor-return-project",location.pathname.split("/").pop());}catch(e){}
+ }));
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const headings=document.querySelectorAll("main h1,main h2,main h3");
+ if(!reduce&&"IntersectionObserver"in window){
+   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.add("is-type-visible");io.unobserve(entry.target);}
+   }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+   headings.forEach((el,i)=>{el.classList.add("type-reveal");el.style.setProperty("--type-delay",Math.min(i*.045,.27)+"s");io.observe(el);});
+ }else headings.forEach(el=>el.classList.add("is-type-visible"));
+})();
