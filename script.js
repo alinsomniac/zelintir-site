@@ -146,3 +146,25 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
    });
  });
 })();
+
+
+/* Touch-friendly alternate image reveal for the visual direction gallery */
+(()=>{
+  const cards=document.querySelectorAll(".visual-grid-editorial .visual-card");
+  if(!cards.length)return;
+  cards.forEach(card=>{
+    card.setAttribute("tabindex","0");
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label",(card.querySelector("img")?.alt||"Architecture image")+" — show alternate view");
+    card.setAttribute("aria-pressed","false");
+    card.addEventListener("click",e=>{
+      if(window.matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+      const active=card.classList.toggle("is-alt");
+      card.setAttribute("aria-pressed",String(active));
+    });
+    card.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();const active=card.classList.toggle("is-alt");card.setAttribute("aria-pressed",String(active));}
+      if(e.key==="Escape"){card.classList.remove("is-alt");card.setAttribute("aria-pressed","false");}
+    });
+  });
+})();
