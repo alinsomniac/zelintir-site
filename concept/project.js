@@ -139,7 +139,7 @@ document.querySelectorAll("img").forEach(img=>{img.addEventListener("error",()=>
  if(!reduce&&"IntersectionObserver"in window){
    const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
      if(entry.isIntersecting){entry.target.classList.add("is-type-visible");io.unobserve(entry.target);}
-   }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+   }),{threshold:0,rootMargin:"120px 0px 120px 0px"});
    headings.forEach((el,i)=>{el.classList.add("type-reveal");el.style.setProperty("--type-delay",Math.min(i*.045,.27)+"s");io.observe(el);});
  }else headings.forEach(el=>el.classList.add("is-type-visible"));
 })();
