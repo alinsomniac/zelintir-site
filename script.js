@@ -210,3 +210,6 @@ document.addEventListener("DOMContentLoaded",()=>{const form=document.getElement
     });
   });
 })();
+
+/* Responsive editorial navigation */
+(()=>{const toggle=document.querySelector(".menu-toggle"),nav=document.querySelector(".nav-links");if(!toggle||!nav)return;toggle.addEventListener("click",()=>{const open=nav.classList.toggle("is-open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Close navigation":"Open navigation")});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("is-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation")}))})();
