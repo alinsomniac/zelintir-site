@@ -25,4 +25,4 @@ LinkedIn lists The Binary Tower, Business Bay, Dubai as the primary location. A 
 No reliable public brand guide or logo asset was found. The concept uses an editorial wordmark treatment and mineral/sage palette as a proposed digital direction, not a claim about official brand colours or typography. No awards section, leadership names or invented statistics are included. The current official site could not be meaningfully evaluated in text-only rendering; this concept does not claim it is broken.
 
 ## Limitations
-Third-party imagery requires rights confirmation before commercial publication. No contact form/backend is included. Instagram handle used in concept should be confirmed before reliance. This concept is speculative and not SKOON-approved.
+Third-party imagery requires rights confirmation before commercial publication. No contact form/backend is included. No Instagram profile link is included because a direct official handle could not be independently confirmed. This concept is speculative and not SKOON-approved.
