@@ -29,7 +29,7 @@ footer{border-top:1px solid var(--line);padding:24px 6vw;display:flex;justify-co
 <div class="crumb"><a href="/">ZELINTIR</a> &nbsp;/&nbsp; EXPERIMENTS &nbsp;/&nbsp; COMMUNITY MILESTONES</div>
 <section class="intro"><div><p class="eyebrow">PRODUCT EXPERIMENT — MEDQCM</p><h1>One community.<br><em>Shared progress.</em></h1></div><p class="intro-copy">A collective milestone system. Every question answered moves the whole community forward — and every milestone unlocks a new theme for everyone.</p></section>
 <section class="panel" aria-label="Community progress">
-<div class="panel-top"><div><span class="label">TOTAL QUESTIONS ANSWERED</span><div class="count" id="count">23,480</div><div class="count-caption">One shared counter. Every student contributes.</div></div><span class="live">SIMULATED LIVE</span></div>
+<div class="panel-top"><div><span class="label">TOTAL QUESTIONS ANSWERED</span><div class="count" id="count">0</div><div class="count-caption">Answers submitted since this community challenge began.</div></div><span class="live" id="live-status">LIVE COMMUNITY DATA</span></div>
 <div class="progress-meta"><span>NEXT UNLOCK &nbsp; <strong id="next-name">Amethyst</strong></span><strong id="remaining">6,520 TO GO</strong></div>
 <div class="track"><i id="fill"></i></div><div class="range"><span id="from">10,000</span><span id="to">30,000</span></div>
 <div class="next"><span class="next-icon">✳</span><span><b id="next-title">Amethyst is next.</b><small id="next-copy">6,520 more answers unlock the next community theme.</small></span></div>
@@ -37,12 +37,14 @@ footer{border-top:1px solid var(--line);padding:24px 6vw;display:flex;justify-co
 <div class="section-head"><div><span class="eyebrow">THE COMMUNITY COLLECTION</span><h2>Every milestone.<br><em>A new atmosphere.</em></h2></div><span class="unlocked-count" id="unlocked-count">1 / 6 UNLOCKED</span></div>
 <section class="themes" id="themes" aria-label="Theme milestones"></section>
 <section class="preview" id="preview"><div class="preview-head"><span>THEME PREVIEW</span><span id="preview-status">UNLOCKED FOR EVERYONE</span></div><h3 id="preview-title">Midnight</h3><p id="preview-desc">A calm, focused environment for long study sessions.</p><span class="preview-chip" id="preview-chip">MEDQCM / COMMUNITY EDITION</span></section>
-<section class="lab"><div><span class="eyebrow">INTERACTIVE PROTOTYPE</span><h3>Move the community forward.</h3><p>Try the milestone thresholds, unlock themes and preview the visual direction. All controls are simulated and resettable — no production data is connected.</p></div><div class="controls"><button class="btn" data-add="100">+100</button><button class="btn" data-add="1000">+1,000</button><button class="btn primary" data-add="10000">+10,000</button><button class="btn reset" id="reset">RESET</button></div></section>
-<p class="notice"><b>NOTE /</b> Concept prototype only. The counter, unlocks and preview state run locally in this page. No MedQCM accounts, referrals, database records or production themes are changed.</p>
+<section class="lab"><div><span class="eyebrow">A SHARED CHALLENGE</span><h3>Every answer moves us forward.</h3><p>The counter updates automatically as students answer questions on MedQCM. Milestones unlock for the whole community — not individual accounts.</p></div><span class="live" id="last-updated">CONNECTING TO MEDQCM…</span></section>
+<p class="notice"><b>LIVE DATA /</b> Counts answer events recorded after the challenge start. Earlier activity is intentionally excluded. The counter is read-only here; no student identities or answer details are displayed.</p>
 </main>
 <footer><span class="foot">© 2026 ZELINTIR — PRODUCT EXPERIMENTS</span><a class="foot" href="/">BACK TO STUDIO ↗</a></footer>
 <script>
 (function(){
+const SUPABASE_URL="https://qyfdoqyuxnohdzythnkg.supabase.co";
+const SUPABASE_KEY="sb_publishable_0uojicLnMYDMzFej_S8Y7w_AQcw4c6M";
 const milestones=[
 {at:10000,id:"midnight",name:"Midnight",accent:"#86a9ff",bg:"#111a2d",text:"#edf2ff",desc:"A calm, focused environment for long study sessions."},
 {at:30000,id:"amethyst",name:"Amethyst",accent:"#c084fc",bg:"#1a102b",text:"#f4eaff",desc:"A little more colour for the late-night study sessions."},
@@ -51,35 +53,35 @@ const milestones=[
 {at:200000,id:"legendary",name:"Legendary",accent:"#ff805d",bg:"#261018",text:"#fff0e9",desc:"The rarest atmosphere in the community collection."},
 {at:350000,id:"aurora",name:"Aurora",accent:"#75e5d0",bg:"#0d2028",text:"#e5fffb",desc:"A special edition shaped by the community's momentum."}
 ];
-const initial=23480;let total=initial,selected=null;
-const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString("en-US");
-function unlocked(){return milestones.filter(m=>total>=m.at)}
+let total=0,selected=null;
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString("en-US");
 function render(){
-const done=unlocked(),next=milestones.find(m=>total<m.at),prev=done[done.length-1],start=prev?prev.at:0;
+const done=milestones.filter(m=>total>=m.at),next=milestones.find(m=>total<m.at),prev=done[done.length-1],start=prev?prev.at:0;
 $("count").textContent=fmt(total);$("unlocked-count").textContent=done.length+" / "+milestones.length+" UNLOCKED";
 if(next){
 const pct=Math.max(0,Math.min(100,(total-start)/(next.at-start)*100));
 $("next-name").textContent=next.name;$("remaining").textContent=fmt(next.at-total)+" TO GO";
 $("fill").style.width=pct+"%";$("from").textContent=fmt(start);$("to").textContent=fmt(next.at);
-$("next-title").textContent=next.name+" is next.";
-$("next-copy").textContent=fmt(next.at-total)+" more answers unlock the next community theme.";
+$("next-title").textContent=next.name+" is next.";$("next-copy").textContent=fmt(next.at-total)+" more answers unlock the next community theme.";
 }else{$("next-name").textContent="Collection complete";$("remaining").textContent="ALL UNLOCKED";$("fill").style.width="100%";$("from").textContent=fmt(start);$("to").textContent=fmt(total);$("next-title").textContent="Every theme is unlocked.";$("next-copy").textContent="The community made it happen."}
-$("themes").innerHTML=milestones.map(m=>{
-const open=total>=m.at;
-return '<button class="theme '+(selected===m.id?'selected':'')+'" data-id="'+m.id+'" '+(open?'':'disabled')+'><span class="swatch" style="--swatch:'+m.bg+';--accent:'+m.accent+'"><i></i><i></i><i></i></span><span class="theme-name">'+m.name+'</span><span class="theme-status '+(open?'open':'')+'">'+(open?'✓ UNLOCKED':'🔒 '+fmt(m.at)+' ANSWERS')+'</span></button>';
-}).join("");
+$("themes").innerHTML=milestones.map(m=>{const open=total>=m.at;return '<button class="theme '+(selected===m.id?'selected':'')+'" data-id="'+m.id+'" '+(open?'':'disabled')+'><span class="swatch" style="--swatch:'+m.bg+';--accent:'+m.accent+'"><i></i><i></i><i></i></span><span class="theme-name">'+m.name+'</span><span class="theme-status '+(open?'open':'')+'">'+(open?'✓ UNLOCKED':'🔒 '+fmt(m.at)+' ANSWERS')+'</span></button>'}).join("");
 document.querySelectorAll(".theme:not(:disabled)").forEach(btn=>btn.addEventListener("click",()=>showPreview(btn.dataset.id)));
 }
 function showPreview(id){
 const m=milestones.find(x=>x.id===id);if(!m)return;selected=id;
 $("preview").classList.add("show");$("preview").style.setProperty("--preview-bg",m.bg);$("preview").style.setProperty("--preview-text",m.text);$("preview").style.setProperty("--preview-accent",m.accent);
-$("preview-title").textContent=m.name;$("preview-desc").textContent=m.desc;$("preview-chip").textContent="MEDQCM / "+m.name.toUpperCase();$("preview-status").textContent="UNLOCKED FOR EVERYONE";
-render();$("preview").scrollIntoView({behavior:"smooth",block:"nearest"});
+$("preview-title").textContent=m.name;$("preview-desc").textContent=m.desc;$("preview-chip").textContent="MEDQCM / "+m.name.toUpperCase();$("preview-status").textContent="UNLOCKED FOR EVERYONE";render();$("preview").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-document.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>{total+=Number(btn.dataset.add);selected=null;$("preview").classList.remove("show");render()}));
-$("reset").addEventListener("click",()=>{total=initial;selected=null;$("preview").classList.remove("show");render()});
-render();
+async function refresh(){
+try{
+const res=await fetch(SUPABASE_URL+"/rest/v1/community_answer_counter?select=answer_count,starts_at,updated_at&singleton=eq.true",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+if(!res.ok)throw new Error("HTTP "+res.status);
+const rows=await res.json();if(!rows.length)throw new Error("Counter not initialized");
+const value=Number(rows[0].answer_count);if(!Number.isFinite(value))throw new Error("Invalid counter");
+total=value;$("live-status").textContent="LIVE COMMUNITY DATA";$("last-updated").textContent="UPDATED "+new Date(rows[0].updated_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});render();
+}catch(err){$("live-status").textContent="CONNECTION ISSUE";$("last-updated").textContent="RETRYING AUTOMATICALLY"}
+}
+refresh();setInterval(refresh,15000);
 })();
 </script>
 </body>
