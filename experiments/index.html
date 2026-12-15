@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171916">
+<meta name="description" content="A community milestone experiment for MedQCM — one shared counter, collective unlocks.">
+<title>Community Milestones — Zelintir Experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171916;--panel:#20231f;--panel2:#252a23;--text:#e9e9df;--muted:#969b8f;--acid:#c8f169;--line:#3b4038;--mono:"DM Mono",monospace;--sans:"Manrope",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}.grain{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+a{color:inherit}.top{height:78px;padding:0 6vw;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{font-size:30px;font-weight:800;letter-spacing:-.1em;text-decoration:none}.brand span{color:var(--acid)}.top-note,.eyebrow,.label,.meta,.tag,.foot{font:10px var(--mono);letter-spacing:.12em;color:var(--muted)}.top-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acid);margin-right:9px;box-shadow:0 0 12px #c8f16980}
+main{max-width:1180px;margin:auto;padding:54px 6vw 100px}.crumb{font:10px var(--mono);letter-spacing:.1em;color:var(--muted);margin-bottom:64px}.crumb a{text-decoration:none}.crumb a:hover{color:var(--acid)}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:48px}.eyebrow{color:var(--acid);margin:0 0 22px}.intro h1{font-size:clamp(56px,9vw,112px);font-weight:500;letter-spacing:-.09em;line-height:.91;margin:0;max-width:780px}.intro h1 em{font-family:Georgia,serif;font-weight:400;color:var(--acid)}.intro-copy{max-width:260px;color:#aeb3a7;font-size:13px;line-height:1.8;margin:0 0 6px}.panel{border:1px solid var(--line);background:linear-gradient(135deg,#22261f,#1b1e19);padding:clamp(22px,4vw,42px);position:relative;overflow:hidden}.panel:after{content:"";position:absolute;width:420px;height:420px;right:-180px;top:-260px;border:1px solid #c8f16930;border-radius:50%;box-shadow:0 0 0 28px #c8f16908,0 0 0 58px #c8f16906;pointer-events:none}.panel-top{display:flex;justify-content:space-between;gap:25px;align-items:flex-start;position:relative;z-index:1}.label{color:var(--muted)}.count{font:500 clamp(60px,12vw,112px)/.95 var(--sans);letter-spacing:-.08em;color:var(--acid);margin:15px 0 7px;font-variant-numeric:tabular-nums}.count-caption{font-size:14px;color:#aeb3a7}.live{font:10px var(--mono);letter-spacing:.1em;color:var(--acid);white-space:nowrap}.live:before{content:"";display:inline-block;width:6px;height:6px;background:var(--acid);border-radius:50%;margin:0 9px 1px 0;box-shadow:0 0 10px #c8f16980}
+.progress-meta{display:flex;justify-content:space-between;gap:15px;margin:40px 0 12px;font:10px var(--mono);letter-spacing:.07em;color:var(--muted)}.progress-meta strong{color:var(--text);font-weight:500}.track{height:8px;background:#3a4035;overflow:hidden}.track i{height:100%;display:block;width:0;background:var(--acid);transition:width .55s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 20px #c8f16955}.range{display:flex;justify-content:space-between;color:var(--muted);font:10px var(--mono);margin-top:9px}.next{display:flex;align-items:center;gap:15px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.next-icon{width:46px;height:46px;border:1px solid #c8f16960;display:grid;place-items:center;color:var(--acid);font-size:21px}.next b,.next small{display:block}.next b{font-size:14px;font-weight:600}.next small{font-size:12px;color:var(--muted);margin-top:4px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:70px 0 22px}.section-head h2{font-size:clamp(30px,5vw,52px);font-weight:500;letter-spacing:-.07em;margin:10px 0 0}.section-head h2 em{font-family:Georgia,serif;color:var(--acid)}.unlocked-count{font:10px var(--mono);color:var(--muted);white-space:nowrap}.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.theme{border:1px solid var(--line);background:var(--panel);padding:13px;min-width:0;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:.2s}.theme:disabled{cursor:not-allowed;opacity:.48}.theme:not(:disabled):hover,.theme.selected{border-color:var(--acid);transform:translateY(-3px)}.swatch{height:92px;margin-bottom:15px;display:flex;align-items:flex-end;padding:10px;gap:5px;background:var(--swatch)}.swatch i{display:block;width:20%;height:45%;background:var(--accent);opacity:.95}.swatch i:nth-child(2){height:70%;opacity:.65}.swatch i:nth-child(3){height:32%;opacity:.4}.theme-name{display:block;font-size:13px;font-weight:700}.theme-status{display:block;font:9px var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:6px}.theme-status.open{color:var(--acid)}
+.lab{margin-top:54px;padding:25px;border:1px dashed #555e4d;display:flex;align-items:center;justify-content:space-between;gap:25px}.lab h3{font-size:20px;font-weight:600;letter-spacing:-.04em;margin:8px 0}.lab p{max-width:580px;color:var(--muted);font-size:12px;line-height:1.7;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--line);background:transparent;color:var(--text);padding:11px 14px;font:10px var(--mono);letter-spacing:.04em;cursor:pointer;transition:.2s}.btn:hover{border-color:var(--acid);color:var(--acid)}.btn.primary{background:var(--acid);border-color:var(--acid);color:#171916}.btn.primary:hover{background:#d7ff83}.btn.reset{border:0;text-decoration:underline;text-underline-offset:4px;color:var(--muted)}.notice{margin-top:17px;color:var(--muted);font:10px/1.7 var(--mono);letter-spacing:.015em}.notice b{color:var(--acid);font-weight:500}.preview{display:none;margin-top:18px;padding:20px;border:1px solid var(--acid);background:var(--preview-bg);color:var(--preview-text)}.preview.show{display:block}.preview-head{display:flex;justify-content:space-between;gap:15px;font:10px var(--mono);letter-spacing:.1em}.preview h3{font-size:clamp(25px,4vw,42px);letter-spacing:-.06em;margin:35px 0 10px}.preview p{font-size:13px;opacity:.72;max-width:470px;line-height:1.7}.preview-chip{display:inline-block;padding:8px 12px;background:var(--preview-accent);color:var(--preview-bg);font:10px var(--mono);letter-spacing:.08em}
+footer{border-top:1px solid var(--line);padding:24px 6vw;display:flex;justify-content:space-between;gap:20px}.foot a{text-decoration:none}.foot a:hover{color:var(--acid)}
+@media(max-width:850px){.themes{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.top{height:68px}.top-note{font-size:8px}main{padding-top:35px}.crumb{margin-bottom:45px}.intro{display:block}.intro-copy{margin-top:24px;max-width:420px}.panel-top{gap:10px}.live{font-size:8px}.count{font-size:68px}.progress-meta{font-size:9px;margin-top:32px}.themes{grid-template-columns:repeat(2,1fr)}.swatch{height:75px}.section-head{align-items:flex-start;flex-direction:column}.lab{align-items:flex-start;flex-direction:column}.controls{justify-content:flex-start}footer{font-size:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="top"><a class="brand" href="/">Z<span>·</span></a><span class="top-note"><i></i>INDEPENDENT DIGITAL STUDIO / EXPERIMENT 01</span></header>
+<main>
+<div class="crumb"><a href="/">ZELINTIR</a> &nbsp;/&nbsp; EXPERIMENTS &nbsp;/&nbsp; COMMUNITY MILESTONES</div>
+<section class="intro"><div><p class="eyebrow">PRODUCT EXPERIMENT — MEDQCM</p><h1>One community.<br><em>Shared progress.</em></h1></div><p class="intro-copy">A collective milestone system. Every question answered moves the whole community forward — and every milestone unlocks a new theme for everyone.</p></section>
+<section class="panel" aria-label="Community progress">
+<div class="panel-top"><div><span class="label">TOTAL QUESTIONS ANSWERED</span><div class="count" id="count">23,480</div><div class="count-caption">One shared counter. Every student contributes.</div></div><span class="live">SIMULATED LIVE</span></div>
+<div class="progress-meta"><span>NEXT UNLOCK &nbsp; <strong id="next-name">Amethyst</strong></span><strong id="remaining">6,520 TO GO</strong></div>
+<div class="track"><i id="fill"></i></div><div class="range"><span id="from">10,000</span><span id="to">30,000</span></div>
+<div class="next"><span class="next-icon">✳</span><span><b id="next-title">Amethyst is next.</b><small id="next-copy">6,520 more answers unlock the next community theme.</small></span></div>
+</section>
+<div class="section-head"><div><span class="eyebrow">THE COMMUNITY COLLECTION</span><h2>Every milestone.<br><em>A new atmosphere.</em></h2></div><span class="unlocked-count" id="unlocked-count">1 / 6 UNLOCKED</span></div>
+<section class="themes" id="themes" aria-label="Theme milestones"></section>
+<section class="preview" id="preview"><div class="preview-head"><span>THEME PREVIEW</span><span id="preview-status">UNLOCKED FOR EVERYONE</span></div><h3 id="preview-title">Midnight</h3><p id="preview-desc">A calm, focused environment for long study sessions.</p><span class="preview-chip" id="preview-chip">MEDQCM / COMMUNITY EDITION</span></section>
+<section class="lab"><div><span class="eyebrow">INTERACTIVE PROTOTYPE</span><h3>Move the community forward.</h3><p>Try the milestone thresholds, unlock themes and preview the visual direction. All controls are simulated and resettable — no production data is connected.</p></div><div class="controls"><button class="btn" data-add="100">+100</button><button class="btn" data-add="1000">+1,000</button><button class="btn primary" data-add="10000">+10,000</button><button class="btn reset" id="reset">RESET</button></div></section>
+<p class="notice"><b>NOTE /</b> Concept prototype only. The counter, unlocks and preview state run locally in this page. No MedQCM accounts, referrals, database records or production themes are changed.</p>
+</main>
+<footer><span class="foot">© 2026 ZELINTIR — PRODUCT EXPERIMENTS</span><a class="foot" href="/">BACK TO STUDIO ↗</a></footer>
+<script>
+(function(){
+const milestones=[
+{at:10000,id:"midnight",name:"Midnight",accent:"#86a9ff",bg:"#111a2d",text:"#edf2ff",desc:"A calm, focused environment for long study sessions."},
+{at:30000,id:"amethyst",name:"Amethyst",accent:"#c084fc",bg:"#1a102b",text:"#f4eaff",desc:"A little more colour for the late-night study sessions."},
+{at:60000,id:"emerald",name:"Emerald",accent:"#34d399",bg:"#09251e",text:"#e3fff2",desc:"Fresh, clear and quietly energetic."},
+{at:100000,id:"royal",name:"Royal",accent:"#f5c451",bg:"#17182a",text:"#fff5d8",desc:"A more ceremonial look for a major collective achievement."},
+{at:200000,id:"legendary",name:"Legendary",accent:"#ff805d",bg:"#261018",text:"#fff0e9",desc:"The rarest atmosphere in the community collection."},
+{at:350000,id:"aurora",name:"Aurora",accent:"#75e5d0",bg:"#0d2028",text:"#e5fffb",desc:"A special edition shaped by the community's momentum."}
+];
+const initial=23480;let total=initial,selected=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US");
+function unlocked(){return milestones.filter(m=>total>=m.at)}
+function render(){
+const done=unlocked(),next=milestones.find(m=>total<m.at),prev=done[done.length-1],start=prev?prev.at:0;
+$("count").textContent=fmt(total);$("unlocked-count").textContent=done.length+" / "+milestones.length+" UNLOCKED";
+if(next){
+const pct=Math.max(0,Math.min(100,(total-start)/(next.at-start)*100));
+$("next-name").textContent=next.name;$("remaining").textContent=fmt(next.at-total)+" TO GO";
+$("fill").style.width=pct+"%";$("from").textContent=fmt(start);$("to").textContent=fmt(next.at);
+$("next-title").textContent=next.name+" is next.";
+$("next-copy").textContent=fmt(next.at-total)+" more answers unlock the next community theme.";
+}else{$("next-name").textContent="Collection complete";$("remaining").textContent="ALL UNLOCKED";$("fill").style.width="100%";$("from").textContent=fmt(start);$("to").textContent=fmt(total);$("next-title").textContent="Every theme is unlocked.";$("next-copy").textContent="The community made it happen."}
+$("themes").innerHTML=milestones.map(m=>{
+const open=total>=m.at;
+return '<button class="theme '+(selected===m.id?'selected':'')+'" data-id="'+m.id+'" '+(open?'':'disabled')+'><span class="swatch" style="--swatch:'+m.bg+';--accent:'+m.accent+'"><i></i><i></i><i></i></span><span class="theme-name">'+m.name+'</span><span class="theme-status '+(open?'open':'')+'">'+(open?'✓ UNLOCKED':'🔒 '+fmt(m.at)+' ANSWERS')+'</span></button>';
+}).join("");
+document.querySelectorAll(".theme:not(:disabled)").forEach(btn=>btn.addEventListener("click",()=>showPreview(btn.dataset.id)));
+}
+function showPreview(id){
+const m=milestones.find(x=>x.id===id);if(!m)return;selected=id;
+$("preview").classList.add("show");$("preview").style.setProperty("--preview-bg",m.bg);$("preview").style.setProperty("--preview-text",m.text);$("preview").style.setProperty("--preview-accent",m.accent);
+$("preview-title").textContent=m.name;$("preview-desc").textContent=m.desc;$("preview-chip").textContent="MEDQCM / "+m.name.toUpperCase();$("preview-status").textContent="UNLOCKED FOR EVERYONE";
+render();$("preview").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+document.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>{total+=Number(btn.dataset.add);selected=null;$("preview").classList.remove("show");render()}));
+$("reset").addEventListener("click",()=>{total=initial;selected=null;$("preview").classList.remove("show");render()});
+render();
+})();
+</script>
+</body>
+</html>
