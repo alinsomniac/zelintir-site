@@ -1,13 +1,18 @@
 # Zelintir
 
-A responsive editorial landing page for Zelintir, a digital studio focused on architecture practices and design-led businesses.
+An independent digital studio in Fez, Morocco, building websites and digital experiences for architecture and design practices.
 
-## Files
-- `index.html` — page structure and metadata
-- `style.css` — responsive visual system and motion
-- `script.js` — scroll reveal interactions
+## Homepage
+
+- `index.html` — studio homepage and selected independent design studies
+- `style.css` — responsive visual system, typography and interaction states
+- `script.js` — accessible mobile navigation only
+- `.agents/skills/` — Emil Kowalski design-engineering skills used for UI reviews
+
+The homepage uses a dark graphite and acid-lime identity, a clear project index, and restrained motion. It avoids external font dependencies. Project images use local repository assets where available and existing source-site images elsewhere; see `IMAGE-CREDITS.md` and each project study for attribution and context.
 
 ## Deploy with Cloudflare Pages
+
 1. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git**.
 2. Select `alinsomniac/zelintir-site`.
 3. Framework preset: **None**.
@@ -15,7 +20,7 @@ A responsive editorial landing page for Zelintir, a digital studio focused on ar
 5. Build output directory: `/`.
 6. Deploy.
 
-The hero currently uses an Unsplash image URL as a visual placeholder. Before commercial delivery, replace it with properly licensed or client-approved project photography. Google Fonts are loaded externally; self-host fonts if a fully self-contained deployment is required.
+The homepage has not been browser-verified on the redesign branch. Before merging, check desktop and mobile previews, image availability, and the project links. Do not treat the independent concepts as commissioned client work.
 
 ## Mandatory research protocol for future AI sessions
 
