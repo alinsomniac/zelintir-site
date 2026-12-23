@@ -8,8 +8,8 @@ export default defineConfig({
     rollupOptions: {
       input: [
         'index.html',
-        'work/still-house.html',
-        'work/form-field.html'
+        'work/hospitality-booking.html',
+        'work/homeware-commerce.html'
       ]
     }
   }
