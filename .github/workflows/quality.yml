@@ -19,11 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run site checks
@@ -36,3 +36,5 @@ jobs:
           test -s dist/work/still-house.html
           test -s dist/work/form-field.html
           test -s dist/favicon.svg
+          test -s dist/404.html
+          test -s dist/_headers
