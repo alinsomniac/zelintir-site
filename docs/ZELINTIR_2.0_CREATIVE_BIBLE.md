@@ -786,7 +786,7 @@ The `zelintir-v2` branch now contains the first fuller implementation of this di
 - All visual project artwork and interface previews are CSS-built illustrations. They are not photographs, live products or client deliverables.
 - No external image, font or analytics service is currently loaded by the site.
 - The contact path is a `mailto:` link, not a form or CRM.
-- The email address `hello@zelintir.com` remains to be verified by the owner.
+- The email address `zelintir@gmail.com` remains to be verified by the owner.
 - The final domain, canonical URL, sitemap and social-share image remain unset until the production domain and assets are confirmed.
 - The Cloudflare Pages project and production-branch configuration have not been verified from this codebase.
 
