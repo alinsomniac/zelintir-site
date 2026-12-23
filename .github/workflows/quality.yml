@@ -56,3 +56,11 @@ jobs:
         run: npm run browser:check
         env:
           SITE_URL: http://127.0.0.1:4173
+      - name: Upload browser QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zelintir-browser-qa
+          path: out/screenshots/
+          if-no-files-found: ignore
+          retention-days: 3
