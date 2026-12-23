@@ -13,6 +13,11 @@ function setMenu(open, { restoreFocus = false } = {}) {
   mobileMenu.classList.toggle('is-open', open);
   document.body.classList.toggle('menu-open', open);
 
+  // Keep the page behind the mobile navigation out of the tab order.
+  document.querySelector('main')?.toggleAttribute('inert', open);
+  document.querySelector('.site-footer')?.toggleAttribute('inert', open);
+  document.querySelector('.site-header > .wordmark')?.toggleAttribute('inert', open);
+
   if (open) {
     mobileLinks[0]?.focus({ preventScroll: true });
   } else if (restoreFocus) {
@@ -26,7 +31,7 @@ menuButton?.addEventListener('click', () => {
 });
 
 mobileLinks.forEach((link) => {
-  link.addEventListener('click', () => setMenu(false));
+  link.addEventListener('click', () => setMenu(false, { restoreFocus: true }));
 });
 
 document.addEventListener('keydown', (event) => {
