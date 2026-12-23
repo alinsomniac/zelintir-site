@@ -102,7 +102,11 @@ try {
         await links.first().click();
         await page.waitForTimeout(350);
         assert(await menuButton.getAttribute('aria-expanded') === 'false', `${route.name}: selecting a nav link did not close the menu`);
-        assert(await menuButton.evaluate((node) => node === document.activeElement), `${route.name}: navigation link close left focus in hidden menu`);
+        if (route.path === '/') {
+          assert(await menuButton.evaluate((node) => node === document.activeElement), `${route.name}: same-page navigation left focus in hidden menu`);
+        } else {
+          assert(new URL(page.url()).hash === '#work', `${route.name}: Work link did not return to the homepage section`);
+        }
       }
 
       if (pageErrors.length) {
