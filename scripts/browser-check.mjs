@@ -98,6 +98,7 @@ try {
         assert(await mobileMenu.getAttribute('aria-hidden') === 'false', `${route.name}: open menu is still aria-hidden`);
         assert(await page.locator('main').evaluate((node) => node.inert), `${route.name}: background main remains interactive while menu is open`);
         assert(await links.count() === 4, `${route.name}: expected four mobile navigation links`);
+        await page.waitForFunction(() => Boolean(document.activeElement?.closest('.mobile-menu')));
         assert(await links.first().evaluate((node) => node === document.activeElement), `${route.name}: focus did not move into mobile navigation`);
 
         await page.keyboard.press('Shift+Tab');
