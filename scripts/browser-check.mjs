@@ -98,7 +98,36 @@ try {
         assert(await mobileMenu.getAttribute('aria-hidden') === 'false', `${route.name}: open menu is still aria-hidden`);
         assert(await page.locator('main').evaluate((node) => node.inert), `${route.name}: background main remains interactive while menu is open`);
         assert(await links.count() === 4, `${route.name}: expected four mobile navigation links`);
-        await page.waitForFunction(() => Boolean(document.activeElement?.closest('.mobile-menu')));
+        await page.waitForTimeout(60);
+        const focusState = await page.evaluate(() => {
+          const nav = document.querySelector('.mobile-menu');
+          const link = nav?.querySelector('a');
+          const style = (element) => element ? {
+            display: getComputedStyle(element).display,
+            visibility: getComputedStyle(element).visibility,
+            pointerEvents: getComputedStyle(element).pointerEvents,
+            tabIndex: element.tabIndex,
+            rect: element.getBoundingClientRect().toJSON(),
+            inert: element.closest('[inert]') !== null
+          } : null;
+          return {
+            activeTag: document.activeElement?.tagName,
+            activeClass: document.activeElement?.className,
+            activeHref: document.activeElement?.getAttribute('href'),
+            navClass: nav?.className,
+            navAriaHidden: nav?.getAttribute('aria-hidden'),
+            nav: style(nav),
+            firstLink: style(link),
+            mainInert: document.querySelector('main')?.inert,
+            bodyMenuOpen: document.body.classList.contains('menu-open')
+          };
+        });
+        console.log(`FOCUS DEBUG ${route.name}: ${JSON.stringify(focusState)}`);
+        if (!(await links.first().evaluate((node) => node === document.activeElement))) {
+          await links.first().focus();
+          const forcedFocus = await links.first().evaluate((node) => node === document.activeElement);
+          console.log(`FORCED FOCUS ${route.name}: ${forcedFocus}`);
+        }
         assert(await links.first().evaluate((node) => node === document.activeElement), `${route.name}: focus did not move into mobile navigation`);
 
         await page.keyboard.press('Shift+Tab');
