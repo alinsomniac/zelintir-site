@@ -1,0 +1,38 @@
+name: Website quality
+
+on:
+  push:
+    branches:
+      - main
+      - zelintir-v2
+  pull_request:
+    branches:
+      - main
+      - zelintir-v2
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Static checks and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run site checks
+        run: npm run check
+      - name: Build production site
+        run: npm run build
+      - name: Verify built pages
+        run: |
+          test -s dist/index.html
+          test -s dist/work/still-house.html
+          test -s dist/work/form-field.html
+          test -s dist/favicon.svg
