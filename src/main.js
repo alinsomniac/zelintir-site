@@ -3,36 +3,45 @@ import './style.css';
 const menuButton = document.querySelector('.menu-toggle');
 const mobileMenu = document.querySelector('.mobile-menu');
 
+function setMenu(open) {
+  if (!menuButton || !mobileMenu) return;
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  mobileMenu.setAttribute('aria-hidden', String(!open));
+  mobileMenu.classList.toggle('is-open', open);
+  document.body.classList.toggle('menu-open', open);
+}
+
 menuButton?.addEventListener('click', () => {
-  const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
-  menuButton.setAttribute('aria-expanded', String(!isOpen));
-  mobileMenu?.classList.toggle('is-open', !isOpen);
-  mobileMenu?.setAttribute('aria-hidden', String(isOpen));
-  document.body.classList.toggle('menu-open', !isOpen);
+  setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
 });
 
 mobileMenu?.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', () => {
-    menuButton?.setAttribute('aria-expanded', 'false');
-    mobileMenu.classList.remove('is-open');
-    mobileMenu.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('menu-open');
-  });
+  link.addEventListener('click', () => setMenu(false));
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMenu(false);
 });
 
 const year = document.querySelector('#year');
-if (year) year.textContent = new Date().getFullYear();
+if (year) year.textContent = String(new Date().getFullYear());
 
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
+const revealTargets = document.querySelectorAll(
+  '.hero-copy, .hero-foot, .hero-composition, .section-heading, .project, .thesis-layout, .principles article, .capability-list article, .contact-main'
+);
+
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
+      currentObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
 
-document.querySelectorAll('.intro-copy, .project, .approach-layout, .contact-main').forEach((element) => {
-  element.classList.add('reveal');
-  revealObserver.observe(element);
-});
+  revealTargets.forEach((element) => {
+    element.classList.add('reveal');
+    observer.observe(element);
+  });
+}
