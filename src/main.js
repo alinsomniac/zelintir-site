@@ -83,10 +83,59 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
       entry.target.classList.add('is-visible');
       currentObserver.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+  }, { threshold: 0.14, rootMargin: '0px 0px -48px 0px' });
 
   revealTargets.forEach((element) => {
+    const siblings = [...(element.parentElement?.children || [])]
+      .filter((sibling) => sibling.matches('.principles article, .capability-list article, .project'));
+    const siblingIndex = Math.max(0, siblings.indexOf(element));
+    element.style.setProperty('--reveal-delay', `${Math.min(siblingIndex, 4) * 85}ms`);
     element.classList.add('reveal');
+
+    if (element.matches('.hero-composition, .project, .case-art-section, .case-preview-section')) {
+      element.classList.add('reveal--scale');
+    } else if (element.matches('.approach-layout, .capabilities-intro, .contact-main')) {
+      element.classList.add('reveal--left');
+    }
+
     observer.observe(element);
   });
+}
+
+// A restrained progress line and layered movement make scrolling feel intentional.
+if (!reduceMotion) {
+  const progress = document.createElement('div');
+  progress.className = 'scroll-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.append(progress);
+
+  const composition = document.querySelector('.hero-composition');
+  let frameRequested = false;
+
+  const updateScrollMotion = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const progressValue = scrollable > 0 ? window.scrollY / scrollable : 0;
+    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, progressValue))})`;
+
+    if (composition) {
+      const rect = composition.getBoundingClientRect();
+      const travel = Math.max(1, window.innerHeight + rect.height);
+      const sceneProgress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / travel));
+      composition.style.setProperty('--grid-shift', `${(sceneProgress - 0.5) * -22}px`);
+      composition.style.setProperty('--disc-shift', `${(sceneProgress - 0.5) * 42}px`);
+      composition.style.setProperty('--frame-shift', `${(sceneProgress - 0.5) * -34}px`);
+    }
+
+    frameRequested = false;
+  };
+
+  const requestScrollMotion = () => {
+    if (frameRequested) return;
+    frameRequested = true;
+    window.requestAnimationFrame(updateScrollMotion);
+  };
+
+  window.addEventListener('scroll', requestScrollMotion, { passive: true });
+  window.addEventListener('resize', requestScrollMotion, { passive: true });
+  updateScrollMotion();
 }
