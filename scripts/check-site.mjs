@@ -77,7 +77,38 @@ for (const entry of htmlFiles) {
     }
 
     if (href.startsWith('/#')) {
-      const home = await readFile(path.join(root, 'index.html'), 'utf8');
+      
+function relativeLuminance(hex) {
+  const channels = hex.replace('#', '').match(/.{2}/g).map((part) => Number.parseInt(part, 16) / 255);
+  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+const contrastChecks = [
+  { label: 'body text on paper', foreground: '#1b1d19', background: '#e9e8e2', minimum: 4.5 },
+  { label: 'secondary text on paper', foreground: '#5f6259', background: '#e9e8e2', minimum: 4.5 },
+  { label: 'accent text on paper', foreground: '#4f6525', background: '#e9e8e2', minimum: 4.5 },
+  { label: 'accent text on alternate paper', foreground: '#4f6525', background: '#deded5', minimum: 4.5 },
+  { label: 'main text on dark panel', foreground: '#ecece3', background: '#20231e', minimum: 4.5 },
+  { label: 'secondary text on dark panel', foreground: '#c2c5b8', background: '#20231e', minimum: 4.5 },
+  { label: 'small mockup text', foreground: '#62675c', background: '#f0eee7', minimum: 4.5 },
+  { label: 'white art caption', foreground: '#ffffff', background: '#697568', minimum: 4.5 },
+  { label: 'light-scene caption', foreground: '#30372e', background: '#a8a99d', minimum: 4.5 }
+];
+
+for (const item of contrastChecks) {
+  const actual = contrastRatio(item.foreground, item.background);
+  if (actual < item.minimum) {
+    errors.push(`Contrast: ${item.label} is ${actual.toFixed(2)}:1; expected at least ${item.minimum}:1`);
+  }
+}
+
+const home = await readFile(path.join(root, 'index.html'), 'utf8');
       if (!collectIds(home).includes(href.slice(2))) errors.push(`${name}: broken homepage anchor ${href}`);
       continue;
     }
@@ -124,5 +155,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   for (const warning of warnings) console.warn(`WARN  ${warning}`);
-  console.log(`Site checks passed for ${htmlFiles.length} HTML pages, local links, metadata, keyboard navigation and security headers. ${warnings.length} warning(s).`);
+  console.log(`Site checks passed for ${htmlFiles.length} HTML pages, local links, metadata, keyboard navigation, security headers and ${contrastChecks.length} contrast pairs. ${warnings.length} warning(s).`);
 }
