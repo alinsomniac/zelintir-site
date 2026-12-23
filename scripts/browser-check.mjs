@@ -6,8 +6,8 @@ await mkdir('out/screenshots', { recursive: true });
 const baseUrl = process.env.SITE_URL || 'http://127.0.0.1:4173';
 const routes = [
   { path: '/', name: 'Homepage', app: true },
-  { path: '/work/still-house.html', name: 'Still House', app: true },
-  { path: '/work/form-field.html', name: 'Form & Field', app: true },
+  { path: '/work/hospitality-booking.html', name: 'A Slower Arrival', app: true },
+  { path: '/work/homeware-commerce.html', name: 'Objects, Considered', app: true },
   { path: '/404.html', name: 'Not found', app: false }
 ];
 const viewports = [
@@ -75,9 +75,9 @@ try {
       if (route.app && (viewport.width === 390 || viewport.width === 1440)) {
         const screenshotName = route.path === '/'
           ? 'homepage'
-          : route.path.includes('still-house')
-            ? 'still-house'
-            : 'form-field';
+          : route.path.includes('hospitality')
+            ? 'hospitality'
+            : 'homeware';
         await page.screenshot({
           path: `out/screenshots/${screenshotName}-${viewport.width}.png`,
           fullPage: true,
