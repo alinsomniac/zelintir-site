@@ -95,6 +95,9 @@ try {
         const unrevealedCount = await page.locator('.reveal:not(.is-visible)').count();
         assert(unrevealedCount === 0, `${route.name} at ${viewport.width}px: ${unrevealedCount} scroll-reveal elements did not activate after scrolling`);
 
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await page.waitForTimeout(120);
+
         if (viewport.width === 390 || viewport.width === 1440) {
           const screenshotName = route.path === '/'
             ? 'homepage'
@@ -107,9 +110,6 @@ try {
             animations: 'disabled'
           });
         }
-
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        await page.waitForTimeout(120);
       }
       const cls = await page.evaluate(() => window.__zelintirCLS || 0);
       assert(cls < 0.1, `${route.name} at ${viewport.width}px: CLS ${cls.toFixed(3)} exceeds 0.1`);
