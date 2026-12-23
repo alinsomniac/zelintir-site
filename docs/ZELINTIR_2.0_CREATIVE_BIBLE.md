@@ -772,7 +772,7 @@ The `zelintir-v2` branch now contains the first fuller implementation of this di
 - Homepage positioning centred on making a business easier to understand and choose.
 - Editorial light-paper / graphite / muted-green visual system with large typographic hierarchy.
 - Homepage sections for selected work, studio approach, principles, capabilities, project process and contact.
-- Two individual portfolio concept pages: Still House (hospitality) and Form & Field (objects / commerce).
+- Two individual portfolio concept pages: A Slower Arrival (hospitality booking) and Objects, Considered (homeware commerce), both using hypothetical briefs rather than fictional client brands.
 - Explicit disclosure that both portfolio projects are self-initiated fictional concepts, not client commissions or results.
 - Responsive navigation with keyboard handling, Escape-to-close and focus restoration.
 - Progressive reveal motion that respects reduced-motion preferences and does not hide content when JavaScript or IntersectionObserver is unavailable.
@@ -808,3 +808,8 @@ The next commercial priority after a stable release is real outreach and real co
 ### Portfolio naming refinement — 23 December 2026
 
 The first two concept studies were renamed to descriptive project titles: **A Slower Arrival** (hospitality booking experience) and **Objects, Considered** (homeware commerce experience). This avoids presenting invented business identities as though they were real portfolio clients or implying ownership of names that may already be used elsewhere. The studies remain hypothetical and self-initiated. Descriptive portfolio titles are a safer and more honest presentation until commissioned client work replaces them.
+
+
+### Browser QA refinement — 23 December 2026
+
+The browser suite now checks both the default motion setting and reduced-motion preference. It validates all four built routes at five viewport widths (320, 390, 768, 1024 and 1440px), including horizontal overflow, accessible link names, layout shift, mobile-menu focus entry/loop/exit, and reduced-motion behaviour. Links inside a closed `aria-hidden` mobile menu are correctly excluded from the visible accessibility-tree check; those same links are checked for accessible names when the menu is open.
