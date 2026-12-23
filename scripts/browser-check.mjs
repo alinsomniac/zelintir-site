@@ -1,4 +1,7 @@
+import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+
+await mkdir('out/screenshots', { recursive: true });
 
 const baseUrl = process.env.SITE_URL || 'http://127.0.0.1:4173';
 const routes = [
@@ -69,6 +72,18 @@ try {
       if (route.app) assert(documentInfo.mainFocusable, `${route.name}: main skip-link target is not focusable`);
 
       await page.waitForTimeout(350);
+      if (route.app && (viewport.width === 390 || viewport.width === 1440)) {
+        const screenshotName = route.path === '/'
+          ? 'homepage'
+          : route.path.includes('still-house')
+            ? 'still-house'
+            : 'form-field';
+        await page.screenshot({
+          path: `out/screenshots/${screenshotName}-${viewport.width}.png`,
+          fullPage: true,
+          animations: 'disabled'
+        });
+      }
       const cls = await page.evaluate(() => window.__zelintirCLS || 0);
       assert(cls < 0.1, `${route.name} at ${viewport.width}px: CLS ${cls.toFixed(3)} exceeds 0.1`);
 
