@@ -54,7 +54,7 @@ The foundational creative and operating direction lives in [`docs/ZELINTIR_2.0_C
 
 Before pointing prospects to the live website:
 
-1. Verify that `hello@zelintir.com` exists, receives mail and is actively monitored. Replace it if another contact destination is actually available.
+1. Verify that `zelintir@gmail.com` exists, receives mail and is actively monitored. Replace it if another contact destination is actually available.
 2. Confirm the domain, DNS, HTTPS and Cloudflare Pages production branch.
 3. Run `npm run check` and `npm run build`; confirm the GitHub Actions quality workflow passes.
 4. Test the built site on real desktop and mobile browsers, including 320px-wide screens.
