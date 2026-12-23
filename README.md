@@ -45,7 +45,7 @@ The foundational creative and operating direction lives in [`docs/ZELINTIR_2.0_C
 
 ## Portfolio integrity
 
-- Still House and Form & Field are self-initiated fictional concept studies.
+- A Slower Arrival and Objects, Considered are self-initiated concept studies built around hypothetical briefs, not client brands.
 - The concepts are not commissioned clients, live booking or commerce products, or proof of business outcomes.
 - Never present fictional names, example prices, interface mockups or imagined project briefs as actual client work.
 - Replace concept studies only with commissioned work that can be shown with permission and described accurately.
