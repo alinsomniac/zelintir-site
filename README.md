@@ -25,9 +25,9 @@ npm run build
 npm run preview
 ```
 
-The production output is generated in `dist/`. The multi-page build includes the homepage and both concept-study pages.
+The production output is generated in `dist/`. The multi-page build includes the homepage and both concept-study pages. Run `npm run browser:check` against a running production preview to execute the Chromium suite locally; CI starts that preview automatically.
 
-A GitHub Actions workflow runs the static checks and production build on pushes to `main` and `zelintir-v2`, and on pull requests targeting those branches. The static checker also verifies representative WCAG AA text-contrast pairs; this is a regression guard, not a substitute for a full accessibility audit.
+A GitHub Actions workflow runs static checks, the multi-page production build and real Chromium browser checks on pushes to `main` and `zelintir-v2`, and on pull requests targeting those branches. Browser QA covers four routes at five viewport widths, keyboard navigation, mobile-menu focus handling, reduced motion, console errors and layout shift. The static checker also verifies representative WCAG AA text-contrast pairs; this is a regression guard, not a substitute for a full accessibility audit.
 
 ## Cloudflare Pages
 
