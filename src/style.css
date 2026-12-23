@@ -285,7 +285,7 @@ h1 em, h2 em, h3 em { font-family: Georgia, "Times New Roman", serif; font-weigh
   .menu-toggle span { width: 17px; height: 1px; background: var(--ink); transition: transform .2s ease; }
   .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
-  .mobile-menu { display: flex; position: fixed; z-index: 15; inset: 72px 0 0; padding: 35px var(--pad); flex-direction: column; gap: 0; background: var(--paper); transform: translateY(-105%); visibility: hidden; transition: transform .3s ease, visibility .3s; }
+  .mobile-menu { display: flex; position: fixed; z-index: 15; inset: 72px 0 0; padding: 35px var(--pad); flex-direction: column; gap: 0; background: var(--paper); transform: translateY(-105%); visibility: hidden; transition: transform .26s var(--ease-out); }
   .mobile-menu.is-open { transform: translateY(0); visibility: visible; }
   .mobile-menu a { display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 25px; letter-spacing: -.04em; }
   .mobile-menu a span { color: var(--muted); font: 10px var(--mono); }
