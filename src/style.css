@@ -208,12 +208,12 @@ h1 em, h2 em, h3 em { font-family: Georgia, "Times New Roman", serif; font-weigh
 .browser-frame { overflow: hidden; background: #f3f1e9; border: 1px solid #c8c7be; box-shadow: 0 20px 55px #252a2214; color: #252a22; }
 .browser-bar { height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid #d5d4ca; }
 .browser-bar > span { width: 6px; height: 6px; border-radius: 50%; background: #aaa99f; }
-.browser-bar p { margin: 0 auto; color: #777a70; font: 9px var(--mono); }
+.browser-bar p { margin: 0 auto; color: #62675c; font: 9px var(--mono); }
 .browser-bar b { font-size: 10px; font-weight: 400; color: #74786a; }
 .stay-browser { padding-bottom: 20px; }
 .stay-browser-nav, .form-browser-nav { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 4.5%; }
 .stay-browser-nav strong, .form-browser-nav strong { font: 600 12px var(--sans); letter-spacing: .12em; }
-.stay-browser-nav div, .form-browser-nav div { display: flex; gap: 24px; color: #6b7166; font-size: 9px; }
+.stay-browser-nav div, .form-browser-nav div { display: flex; gap: 24px; color: #62675c; font-size: 9px; }
 .stay-browser-nav b, .form-browser-nav b { font-size: 9px; font-weight: 600; border-bottom: 1px solid #394238; padding-bottom: 5px; }
 .stay-browser-hero { display: grid; grid-template-columns: 1.3fr .7fr; min-height: 390px; padding: 0 4.5%; gap: 4%; }
 .stay-browser-image { position: relative; overflow: hidden; background: linear-gradient(150deg,#b9bda9,#758373); }
