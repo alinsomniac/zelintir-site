@@ -27,7 +27,7 @@ function assert(condition, message) {
 try {
   for (const route of routes) {
     for (const viewport of viewports) {
-      const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+      const page = await browser.newPage({ viewport, reducedMotion: 'no-preference' });
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(error.message));
       page.on('console', (message) => {
@@ -101,7 +101,7 @@ try {
         await page.waitForFunction(() => {
           const nav = document.querySelector('.mobile-menu');
           return nav?.querySelector('a') === document.activeElement;
-        }, { timeout: 3000 }).catch(() => null);
+        }, null, { timeout: 3000 }).catch(() => null);
         assert(await links.first().evaluate((node) => node === document.activeElement), `${route.name}: focus did not move into mobile navigation`);
 
         await page.keyboard.press('Shift+Tab');
@@ -136,6 +136,25 @@ try {
       await page.close();
     }
   }
+  const reducedMotionPage = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce'
+  });
+  const reducedMotionResponse = await reducedMotionPage.goto(baseUrl + '/', { waitUntil: 'networkidle' });
+  assert(reducedMotionResponse?.ok(), 'Reduced-motion homepage: failed to load');
+  const reducedMotionInfo = await reducedMotionPage.evaluate(() => ({
+    preferenceHonoured: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    heroHasReveal: document.querySelector('.hero-copy')?.classList.contains('reveal') ?? false,
+    menuTransition: getComputedStyle(document.querySelector('.mobile-menu')).transitionDuration
+  }));
+  assert(reducedMotionInfo.preferenceHonoured, 'Reduced-motion context was not applied');
+  assert(!reducedMotionInfo.heroHasReveal, 'Reduced-motion mode still enables reveal animation');
+  assert(
+    reducedMotionInfo.menuTransition.split(',').every((value) => Number.parseFloat(value) <= 0.001),
+    `Reduced-motion menu transition was not suppressed: ${reducedMotionInfo.menuTransition}`
+  );
+  console.log('PASS Reduced-motion preference — animation disabled');
+  await reducedMotionPage.close();
 } finally {
   await browser.close();
 }
