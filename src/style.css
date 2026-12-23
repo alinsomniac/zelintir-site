@@ -89,8 +89,6 @@ h1 em, h2 em { font-family: Georgia, 'Times New Roman', serif; font-weight: 500;
 .art-index { top: 21px; color: rgba(30,34,28,.7); }
 .art-caption { bottom: 22px; color: #f2f0e6; font-size: 11px; }
 .art-product .art-caption { color: #30352c; }
-.art-open { position: absolute; z-index: 2; right: 20px; bottom: 18px; display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid currentColor; border-radius: 50%; font-size: 17px; transition: background .2s ease, color .2s ease, transform .2s ease; }
-.project-art:hover .art-open { background: var(--ink); color: var(--paper); transform: rotate(45deg); }
 .project-info { display: flex; justify-content: space-between; padding-top: 18px; }
 .project-type { margin: 0 0 10px; color: var(--muted); text-transform: uppercase; font-size: 9px; }
 .project-info h3 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -.045em; }
@@ -174,7 +172,6 @@ h1 em, h2 em { font-family: Georgia, 'Times New Roman', serif; font-weight: 500;
   .art-index, .art-caption { left: 16px; font-size: 9px; }
   .art-index { top: 16px; }
   .art-caption { bottom: 17px; }
-  .art-open { right: 14px; bottom: 13px; }
   .portfolio-note { align-items: flex-start; margin-top: 38px; }
   .thesis { padding-top: 95px; padding-bottom: 100px; }
   .thesis-layout { grid-template-columns: 1fr; gap: 35px; margin-top: 48px; }
