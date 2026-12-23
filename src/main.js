@@ -19,7 +19,12 @@ function setMenu(open, { restoreFocus = false } = {}) {
   document.querySelector('.site-header > .wordmark')?.toggleAttribute('inert', open);
 
   if (open) {
-    mobileLinks[0]?.focus({ preventScroll: true });
+    // Wait for the visibility state to apply before focusing a link.
+    requestAnimationFrame(() => {
+      if (menuButton.getAttribute('aria-expanded') === 'true') {
+        mobileLinks[0]?.focus({ preventScroll: true });
+      }
+    });
   } else if (restoreFocus) {
     menuButton.focus({ preventScroll: true });
   }
