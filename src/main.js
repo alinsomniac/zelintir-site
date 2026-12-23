@@ -19,14 +19,15 @@ function setMenu(open, { restoreFocus = false } = {}) {
   document.querySelector('.site-header > .wordmark')?.toggleAttribute('inert', open);
 
   if (open) {
-    // Wait for the visibility state to apply before focusing a link.
-    requestAnimationFrame(() => {
+    // Run after the triggering click's default focus action.
+    window.setTimeout(() => {
       if (menuButton.getAttribute('aria-expanded') === 'true') {
         mobileLinks[0]?.focus({ preventScroll: true });
       }
-    });
+    }, 0);
   } else if (restoreFocus) {
-    menuButton.focus({ preventScroll: true });
+    // A same-page anchor click can otherwise return focus to the now-hidden link.
+    window.setTimeout(() => menuButton.focus({ preventScroll: true }), 0);
   }
 }
 
