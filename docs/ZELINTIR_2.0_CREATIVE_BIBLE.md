@@ -759,3 +759,39 @@ The following pages were reviewed for positioning, information architecture, pro
 This document records strategic interpretation of the reviewed public pages. It is not a forensic audit of their source code, analytics, commercial performance or private operations. Some conclusions are design and business judgements, not claims that the reference studios have objectively achieved a measured outcome.
 
 **How to use this bible:** treat it as the default decision framework for Zelintir 2.0. Change it only when a stronger reason, actual user testing, delivery evidence or commercial learning justifies the change. Do not let a new visual trend override the principles without a clear benefit.
+
+
+---
+
+## 15. Implementation checkpoint — 23 December 2026
+
+The `zelintir-v2` branch now contains the first fuller implementation of this direction. This checkpoint records what exists in code and what remains unverified; it is not a claim that the site is production-ready.
+
+### Implemented
+
+- Homepage positioning centred on making a business easier to understand and choose.
+- Editorial light-paper / graphite / muted-green visual system with large typographic hierarchy.
+- Homepage sections for selected work, studio approach, principles, capabilities, project process and contact.
+- Two individual portfolio concept pages: Still House (hospitality) and Form & Field (objects / commerce).
+- Explicit disclosure that both portfolio projects are self-initiated fictional concepts, not client commissions or results.
+- Responsive navigation with keyboard handling, Escape-to-close and focus restoration.
+- Progressive reveal motion that respects reduced-motion preferences and does not hide content when JavaScript or IntersectionObserver is unavailable.
+- Branded not-found page, robots.txt and Cloudflare Pages security headers.
+- Vite configured to build the homepage and both case-study pages.
+- Static checks for page metadata, heading count, tag nesting, local links, navigation behaviour, concept disclosure and baseline security headers.
+- GitHub Actions workflow to run site checks and a production build.
+
+### Current implementation boundaries
+
+- All visual project artwork and interface previews are CSS-built illustrations. They are not photographs, live products or client deliverables.
+- No external image, font or analytics service is currently loaded by the site.
+- The contact path is a `mailto:` link, not a form or CRM.
+- The email address `hello@zelintir.com` remains to be verified by the owner.
+- The final domain, canonical URL, sitemap and social-share image remain unset until the production domain and assets are confirmed.
+- The Cloudflare Pages project and production-branch configuration have not been verified from this codebase.
+
+### Required release verification
+
+A passing static check and Vite build are necessary but not sufficient. Before launch, inspect the actual deployed site in current desktop and mobile browsers, test the full enquiry route, review security headers in the deployed response, check keyboard navigation and contrast, and ask people resembling target clients to explain what the studio does and what they would do next.
+
+The next commercial priority after a stable release is real outreach and real commissioned work. Do not substitute repeated cosmetic iteration for prospect conversations.
