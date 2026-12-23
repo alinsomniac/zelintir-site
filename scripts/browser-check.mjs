@@ -55,6 +55,10 @@ try {
         viewportWidth: window.innerWidth,
         mainFocusable: document.querySelector('main')?.getAttribute('tabindex') === '-1',
         linkNamesMissing: [...document.querySelectorAll('a')].filter((link) => {
+          const hiddenFromAccessibilityTree = Boolean(link.closest('[aria-hidden="true"], [inert]'))
+            || getComputedStyle(link).display === 'none'
+            || getComputedStyle(link).visibility === 'hidden';
+          if (hiddenFromAccessibilityTree) return false;
           const hasText = (link.innerText || '').trim().length > 0;
           const hasLabel = Boolean(link.getAttribute('aria-label'));
           const hasImageAlt = Boolean(link.querySelector('img[alt]'));
@@ -98,6 +102,13 @@ try {
         assert(await mobileMenu.getAttribute('aria-hidden') === 'false', `${route.name}: open menu is still aria-hidden`);
         assert(await page.locator('main').evaluate((node) => node.inert), `${route.name}: background main remains interactive while menu is open`);
         assert(await links.count() === 4, `${route.name}: expected four mobile navigation links`);
+        const unnamedOpenMenuLinks = await links.evaluateAll((nodes) => nodes.filter((link) => {
+          const hasText = (link.innerText || '').trim().length > 0;
+          const hasLabel = Boolean(link.getAttribute('aria-label'));
+          const hasImageAlt = Boolean(link.querySelector('img[alt]'));
+          return !hasText && !hasLabel && !hasImageAlt;
+        }).length);
+        assert(unnamedOpenMenuLinks === 0, `${route.name}: ${unnamedOpenMenuLinks} open menu links have no accessible name`);
         await page.waitForFunction(() => {
           const nav = document.querySelector('.mobile-menu');
           return nav?.querySelector('a') === document.activeElement;
