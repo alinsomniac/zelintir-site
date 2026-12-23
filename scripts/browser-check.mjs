@@ -76,17 +76,40 @@ try {
       if (route.app) assert(documentInfo.mainFocusable, `${route.name}: main skip-link target is not focusable`);
 
       await page.waitForTimeout(350);
-      if (route.app && (viewport.width === 390 || viewport.width === 1440)) {
-        const screenshotName = route.path === '/'
-          ? 'homepage'
-          : route.path.includes('hospitality')
-            ? 'hospitality'
-            : 'homeware';
-        await page.screenshot({
-          path: `out/screenshots/${screenshotName}-${viewport.width}.png`,
-          fullPage: true,
-          animations: 'disabled'
+      if (route.app) {
+        const scrollPositions = await page.evaluate(() => {
+          const step = Math.max(300, Math.floor(window.innerHeight * 0.72));
+          const last = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const positions = [];
+          for (let y = 0; y < last; y += step) positions.push(y);
+          positions.push(last);
+          return [...new Set(positions)];
         });
+
+        for (const y of scrollPositions) {
+          await page.evaluate((position) => window.scrollTo(0, position), y);
+          await page.waitForTimeout(100);
+        }
+        await page.waitForTimeout(700);
+
+        const unrevealedCount = await page.locator('.reveal:not(.is-visible)').count();
+        assert(unrevealedCount === 0, `${route.name} at ${viewport.width}px: ${unrevealedCount} scroll-reveal elements did not activate after scrolling`);
+
+        if (viewport.width === 390 || viewport.width === 1440) {
+          const screenshotName = route.path === '/'
+            ? 'homepage'
+            : route.path.includes('hospitality')
+              ? 'hospitality'
+              : 'homeware';
+          await page.screenshot({
+            path: `out/screenshots/${screenshotName}-${viewport.width}.png`,
+            fullPage: true,
+            animations: 'disabled'
+          });
+        }
+
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(350);
       }
       const cls = await page.evaluate(() => window.__zelintirCLS || 0);
       assert(cls < 0.1, `${route.name} at ${viewport.width}px: CLS ${cls.toFixed(3)} exceeds 0.1`);
