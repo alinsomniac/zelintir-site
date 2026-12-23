@@ -48,6 +48,20 @@ function checkTagNesting(html, fileName) {
   if (stack.length) errors.push(`${fileName}: unclosed tags: ${stack.reverse().join(', ')}`);
 }
 
+function relativeLuminance(hex) {
+  const channels = hex.replace('#', '').match(/.{2}/g).map((part) => Number.parseInt(part, 16) / 255);
+  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+const home = await readFile(path.join(root, 'index.html'), 'utf8');
+const homeIds = collectIds(home);
+
 for (const entry of htmlFiles) {
   const html = await readFile(path.join(root, entry.path), 'utf8');
   const name = entry.path;
@@ -77,17 +91,39 @@ for (const entry of htmlFiles) {
     }
 
     if (href.startsWith('/#')) {
-      
-function relativeLuminance(hex) {
-  const channels = hex.replace('#', '').match(/.{2}/g).map((part) => Number.parseInt(part, 16) / 255);
-  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      if (!homeIds.includes(href.slice(2))) errors.push(`${name}: broken homepage anchor ${href}`);
+      continue;
+    }
+
+    if (href.startsWith('/')) {
+      const target = href.replace(/^\//, '').split(/[?#]/)[0];
+      if (!target) continue;
+      const publicPath = path.join('public', target);
+      if (!(await exists(target)) && !(await exists(publicPath))) {
+        errors.push(`${name}: missing local target ${href}`);
+      }
+    }
+  }
+
+  for (const match of html.matchAll(/<img\b([^>]*)>/gi)) {
+    if (!/\balt=["'][^"']*["']/i.test(match[1])) errors.push(`${name}: image without alt text`);
+  }
+
+  if (entry.app && !html.includes('src="/src/main.js"')) errors.push(`${name}: shared JavaScript entry point missing`);
+  if (!html.includes('href="/favicon.svg"')) errors.push(`${name}: favicon link missing`);
 }
 
-function contrastRatio(foreground, background) {
-  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
+const css = await readFile(path.join(root, 'src/style.css'), 'utf8');
+const mainJs = await readFile(path.join(root, 'src/main.js'), 'utf8');
+const headers = await readFile(path.join(root, 'public/_headers'), 'utf8');
+
+if (!css.includes('prefers-reduced-motion')) errors.push('CSS: reduced-motion support missing');
+if (!mainJs.includes("event.key === 'Escape'")) errors.push('Navigation: Escape key handling missing');
+if (!mainJs.includes('menuButton.focus')) errors.push('Navigation: focus restoration or keyboard handling missing');
+if (!headers.includes('Content-Security-Policy:')) errors.push('Cloudflare headers: Content-Security-Policy missing');
+if (!headers.includes('X-Content-Type-Options: nosniff')) errors.push('Cloudflare headers: nosniff missing');
+if (!await exists('public/favicon.svg')) errors.push('public/favicon.svg: file missing');
+if (!await exists('public/robots.txt')) warnings.push('public/robots.txt: file missing');
 
 const contrastChecks = [
   { label: 'body text on paper', foreground: '#1b1d19', background: '#e9e8e2', minimum: 4.5 },
@@ -108,43 +144,6 @@ for (const item of contrastChecks) {
   }
 }
 
-const home = await readFile(path.join(root, 'index.html'), 'utf8');
-      if (!collectIds(home).includes(href.slice(2))) errors.push(`${name}: broken homepage anchor ${href}`);
-      continue;
-    }
-
-    if (href.startsWith('/')) {
-      const target = href.replace(/^\//, '').split(/[?#]/)[0];
-      if (!target) continue;
-      const directPath = target;
-      const publicPath = path.join('public', target);
-      if (!(await exists(directPath)) && !(await exists(publicPath))) {
-        errors.push(`${name}: missing local target ${href}`);
-      }
-    }
-  }
-
-  for (const match of html.matchAll(/<img\b([^>]*)>/gi)) {
-    if (!/\balt=["'][^"']*["']/i.test(match[1])) errors.push(`${name}: image without alt text`);
-  }
-
-  if (entry.app && !html.includes('src="/src/main.js"')) errors.push(`${name}: shared JavaScript entry point missing`);
-  if (!html.includes('href="/favicon.svg"')) errors.push(`${name}: favicon link missing`);
-}
-
-const css = await readFile(path.join(root, 'src/style.css'), 'utf8');
-const mainJs = await readFile(path.join(root, 'src/main.js'), 'utf8');
-const headers = await readFile(path.join(root, 'public/_headers'), 'utf8');
-
-if (!css.includes('prefers-reduced-motion')) errors.push('CSS: reduced-motion support missing');
-if (!mainJs.includes("event.key === 'Escape'")) errors.push('Navigation: Escape key handling missing');
-if (!mainJs.includes("menuButton.focus")) errors.push('Navigation: focus restoration or keyboard handling missing');
-if (!headers.includes("Content-Security-Policy:")) errors.push('Cloudflare headers: Content-Security-Policy missing');
-if (!headers.includes("X-Content-Type-Options: nosniff")) errors.push('Cloudflare headers: nosniff missing');
-if (!await exists('public/favicon.svg')) errors.push('public/favicon.svg: file missing');
-if (!await exists('public/robots.txt')) warnings.push('public/robots.txt: file missing');
-
-const home = await readFile(path.join(root, 'index.html'), 'utf8');
 if (!home.includes('self-initiated concept studies')) errors.push('Homepage: concept-work disclosure missing');
 if (!home.includes('hello@zelintir.com')) warnings.push('Contact email changed; manually verify the live contact destination.');
 if (/<(script|style)\b(?![^>]*src=)[^>]*>/i.test(home)) warnings.push('Homepage contains an inline script or style; re-check Content Security Policy before launch.');
