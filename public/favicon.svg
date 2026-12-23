@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#10110f"/><path d="M14 18h8v28h-8zm13 0h8v28h-8zm13 0h10v8H40v12h10v8H40c-5 0-8-3-8-8V26c0-5 3-8 8-8z" fill="#c5f467"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zelintir">
+  <rect width="64" height="64" rx="12" fill="#20231e"/>
+  <path d="M15 19h35v7L26 45h24v7H14v-7l24-19H15z" fill="#c2d96c"/>
+  <circle cx="51" cy="13" r="4" fill="#c2d96c"/>
+</svg>
