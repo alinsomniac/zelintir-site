@@ -27,7 +27,7 @@ npm run preview
 
 The production output is generated in `dist/`. The multi-page build includes the homepage and both concept-study pages.
 
-A GitHub Actions workflow runs the static checks and production build on pushes to `main` and `zelintir-v2`, and on pull requests targeting those branches.
+A GitHub Actions workflow runs the static checks and production build on pushes to `main` and `zelintir-v2`, and on pull requests targeting those branches. The static checker also verifies representative WCAG AA text-contrast pairs; this is a regression guard, not a substitute for a full accessibility audit.
 
 ## Cloudflare Pages
 
