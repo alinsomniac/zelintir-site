@@ -1,5 +1,3 @@
-import './style.css';
-
 const menuButton = document.querySelector('.menu-toggle');
 const mobileMenu = document.querySelector('.mobile-menu');
 const mobileLinks = mobileMenu ? [...mobileMenu.querySelectorAll('a')] : [];
