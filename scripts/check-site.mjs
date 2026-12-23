@@ -4,13 +4,13 @@ import process from 'node:process';
 
 const root = process.cwd();
 const htmlFiles = [
-  'index.html',
-  'work/still-house.html',
-  'work/form-field.html'
+  { path: 'index.html', app: true },
+  { path: 'work/still-house.html', app: true },
+  { path: 'work/form-field.html', app: true },
+  { path: 'public/404.html', app: false }
 ];
 const errors = [];
 const warnings = [];
-const home = await readFile(path.join(root, 'index.html'), 'utf8');
 
 async function exists(relativePath) {
   try {
@@ -25,10 +25,32 @@ function collectIds(html) {
   return [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 }
 
-for (const relativePath of htmlFiles) {
-  const html = await readFile(path.join(root, relativePath), 'utf8');
-  const name = relativePath;
+function checkTagNesting(html, fileName) {
+  const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+  const stack = [];
+  const tokenPattern = /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-z][a-z0-9-]*)\b[^>]*>/gi;
 
+  for (const match of html.matchAll(tokenPattern)) {
+    const token = match[0];
+    const tag = match[1]?.toLowerCase();
+    if (!tag || token.startsWith('<!--') || token.startsWith('<!')) continue;
+
+    if (token.startsWith('</')) {
+      const expected = stack.pop();
+      if (expected !== tag) {
+        errors.push(`${fileName}: closing </${tag}> does not match ${expected ? `<${expected}>` : 'any open tag'}`);
+      }
+    } else if (!voidTags.has(tag) && !token.endsWith('/>')) {
+      stack.push(tag);
+    }
+  }
+
+  if (stack.length) errors.push(`${fileName}: unclosed tags: ${stack.reverse().join(', ')}`);
+}
+
+for (const entry of htmlFiles) {
+  const html = await readFile(path.join(root, entry.path), 'utf8');
+  const name = entry.path;
   const title = html.match(/<title>(.*?)<\/title>/is)?.[1]?.trim();
   const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i)?.[1]?.trim();
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
@@ -39,9 +61,11 @@ for (const relativePath of htmlFiles) {
   if (!description) errors.push(`${name}: missing meta description`);
   if (h1Count !== 1) errors.push(`${name}: expected exactly one h1, found ${h1Count}`);
   if (duplicateIds.length) errors.push(`${name}: duplicate IDs: ${[...new Set(duplicateIds)].join(', ')}`);
+  checkTagNesting(html, name);
 
   for (const match of html.matchAll(/\bhref=["']([^"']*)["']/gi)) {
     const href = match[1].trim();
+
     if (!href || href === '#') {
       errors.push(`${name}: empty or placeholder link found`);
       continue;
@@ -53,14 +77,19 @@ for (const relativePath of htmlFiles) {
     }
 
     if (href.startsWith('/#')) {
-      const target = href.slice(2);
-      if (!collectIds(home).includes(target)) errors.push(`${name}: broken homepage anchor ${href}`);
+      const home = await readFile(path.join(root, 'index.html'), 'utf8');
+      if (!collectIds(home).includes(href.slice(2))) errors.push(`${name}: broken homepage anchor ${href}`);
       continue;
     }
 
     if (href.startsWith('/')) {
       const target = href.replace(/^\//, '').split(/[?#]/)[0];
-      if (target && !(await exists(target))) errors.push(`${name}: missing local target ${href}`);
+      if (!target) continue;
+      const directPath = target;
+      const publicPath = path.join('public', target);
+      if (!(await exists(directPath)) && !(await exists(publicPath))) {
+        errors.push(`${name}: missing local target ${href}`);
+      }
     }
   }
 
@@ -68,27 +97,32 @@ for (const relativePath of htmlFiles) {
     if (!/\balt=["'][^"']*["']/i.test(match[1])) errors.push(`${name}: image without alt text`);
   }
 
-  if (!html.includes('src="/src/main.js"')) errors.push(`${name}: shared JavaScript entry point missing`);
-  if (!html.includes('href="/favicon.svg"')) warnings.push(`${name}: favicon link missing`);
+  if (entry.app && !html.includes('src="/src/main.js"')) errors.push(`${name}: shared JavaScript entry point missing`);
+  if (!html.includes('href="/favicon.svg"')) errors.push(`${name}: favicon link missing`);
 }
 
-if (!(await exists('public/favicon.svg'))) errors.push('public/favicon.svg: file missing');
-if (!(await exists('src/main.js'))) errors.push('src/main.js: file missing');
-if (!(await exists('src/style.css'))) errors.push('src/style.css: file missing');
+const css = await readFile(path.join(root, 'src/style.css'), 'utf8');
+const mainJs = await readFile(path.join(root, 'src/main.js'), 'utf8');
+const headers = await readFile(path.join(root, 'public/_headers'), 'utf8');
 
-if (!home.includes('self-initiated concept studies')) warnings.push('Homepage portfolio concept disclosure wording changed; manually re-check disclosure.');
-if (!home.includes('hello@zelintir.com')) warnings.push('Contact email changed; verify the displayed destination is monitored.');
-if (!home.includes('prefers-reduced-motion')) {
-  const css = await readFile(path.join(root, 'src/style.css'), 'utf8');
-  if (!css.includes('prefers-reduced-motion')) errors.push('Reduced-motion support missing from CSS.');
-}
+if (!css.includes('prefers-reduced-motion')) errors.push('CSS: reduced-motion support missing');
+if (!mainJs.includes("event.key === 'Escape'")) errors.push('Navigation: Escape key handling missing');
+if (!mainJs.includes("menuButton.focus")) errors.push('Navigation: focus restoration or keyboard handling missing');
+if (!headers.includes("Content-Security-Policy:")) errors.push('Cloudflare headers: Content-Security-Policy missing');
+if (!headers.includes("X-Content-Type-Options: nosniff")) errors.push('Cloudflare headers: nosniff missing');
+if (!await exists('public/favicon.svg')) errors.push('public/favicon.svg: file missing');
+if (!await exists('public/robots.txt')) warnings.push('public/robots.txt: file missing');
 
-for (const warning of warnings) console.warn(`WARN  ${warning}`);
-for (const error of errors) console.error(`FAIL  ${error}`);
+const home = await readFile(path.join(root, 'index.html'), 'utf8');
+if (!home.includes('self-initiated concept studies')) errors.push('Homepage: concept-work disclosure missing');
+if (!home.includes('hello@zelintir.com')) warnings.push('Contact email changed; manually verify the live contact destination.');
+if (/<(script|style)\b(?![^>]*src=)[^>]*>/i.test(home)) warnings.push('Homepage contains an inline script or style; re-check Content Security Policy before launch.');
 
 if (errors.length) {
+  for (const error of errors) console.error(`FAIL  ${error}`);
   console.error(`\nSite checks failed with ${errors.length} issue(s).`);
   process.exitCode = 1;
 } else {
-  console.log(`Site checks passed for ${htmlFiles.length} pages. ${warnings.length} warning(s).`);
+  for (const warning of warnings) console.warn(`WARN  ${warning}`);
+  console.log(`Site checks passed for ${htmlFiles.length} HTML pages, local links, metadata, keyboard navigation and security headers. ${warnings.length} warning(s).`);
 }
