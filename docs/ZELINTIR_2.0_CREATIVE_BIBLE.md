@@ -795,3 +795,11 @@ The `zelintir-v2` branch now contains the first fuller implementation of this di
 A passing static check and Vite build are necessary but not sufficient. Before launch, inspect the actual deployed site in current desktop and mobile browsers, test the full enquiry route, review security headers in the deployed response, check keyboard navigation and contrast, and ask people resembling target clients to explain what the studio does and what they would do next.
 
 The next commercial priority after a stable release is real outreach and real commissioned work. Do not substitute repeated cosmetic iteration for prospect conversations.
+
+
+### Additional quality refinement — 23 December 2026
+
+- Updated the typography to use modern system UI stacks while retaining no third-party font requests.
+- Darkened the green accent and secondary text colours to improve small-text contrast.
+- Added automated contrast-ratio regression checks for key foreground/background combinations, with a 4.5:1 threshold.
+- This automated coverage checks representative pairs only. It does not replace testing every state, gradient, browser, zoom level, keyboard path or real device.
