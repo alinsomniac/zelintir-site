@@ -41,3 +41,16 @@ The foundational creative and operating direction lives in [`docs/ZELINTIR_2.0_C
 - Responsive, accessible, fast by default.
 - No unnecessary dependencies or third-party font requests.
 - Replace concept projects with real client work before presenting them as commissioned case studies.
+
+## Pre-launch checks
+
+The current Zelintir 2.0 homepage is a direction and portfolio foundation, not a verified production launch. Before pointing prospects to it:
+
+- Verify that `hello@zelintir.com` exists, receives mail, and is monitored; replace it if another contact channel is ready first.
+- Keep the two portfolio pieces clearly labelled as independent concept studies until they are real commissioned work.
+- Run `npm install` and `npm run build`, then test the built site on desktop and mobile.
+- Test every navigation and contact path, keyboard focus, reduced-motion behaviour, and a real enquiry from a second device.
+- Confirm the Cloudflare Pages project is configured to deploy the intended branch and output directory (`dist`). A GitHub commit alone does not prove a deployment succeeded.
+- Do not add testimonials, client names, metrics, awards, or claims that cannot be substantiated.
+
+The implementation uses system font stacks and CSS-built concept artwork to avoid external font/image requests and keep the first release lightweight.
