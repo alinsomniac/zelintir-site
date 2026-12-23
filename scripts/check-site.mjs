@@ -5,8 +5,8 @@ import process from 'node:process';
 const root = process.cwd();
 const htmlFiles = [
   { path: 'index.html', app: true },
-  { path: 'work/still-house.html', app: true },
-  { path: 'work/form-field.html', app: true },
+  { path: 'work/hospitality-booking.html', app: true },
+  { path: 'work/homeware-commerce.html', app: true },
   { path: 'public/404.html', app: false }
 ];
 const errors = [];
