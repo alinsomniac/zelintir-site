@@ -50,6 +50,16 @@ if (!reducedMotion && finePointer) {
   });
 }
 
+/* Four-stage progressive blur gives the top chrome a quiet depth layer. */
+function mountProgressiveTopBlur() {
+  const blur = document.createElement('div');
+  blur.className = 'top-progressive-blur';
+  blur.setAttribute('aria-hidden', 'true');
+  blur.innerHTML = '<i></i><i></i><i></i><i></i>';
+  body.prepend(blur);
+}
+mountProgressiveTopBlur();
+
 /* Motion-safe route veil. Same-page anchors and external links remain native. */
 function mountPageTransitions() {
   if (reducedMotion) return;
