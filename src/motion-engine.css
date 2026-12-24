@@ -1,0 +1,650 @@
+/* Zelintir motion engine — coordinated scroll, type and interaction primitives. */
+
+:root {
+  --motion-ease-out: cubic-bezier(.17,.84,.44,1);
+  --motion-ease-inout: cubic-bezier(.77,0,.175,1);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.motion-line {
+  display: block;
+  will-change: transform, opacity;
+}
+.motion-line-mask {
+  overflow: clip;
+  display: block;
+}
+.motion-line > * {
+  will-change: transform;
+}
+
+.studio-preloader--gsap {
+  z-index: 10010;
+}
+.studio-preloader--gsap .studio-preloader__mark {
+  overflow: visible;
+  isolation: isolate;
+}
+.studio-preloader--gsap .studio-preloader__mark svg {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  overflow: visible;
+}
+.studio-preloader--gsap .studio-preloader__mark svg path {
+  vector-effect: non-scaling-stroke;
+}
+.studio-preloader--gsap .studio-preloader__mark > span {
+  position: relative;
+  z-index: 1;
+}
+.studio-preloader--gsap .studio-preloader__bottom {
+  padding-bottom: 34px;
+}
+.studio-preloader--gsap .studio-preloader__skip {
+  position: absolute;
+  right: clamp(24px, 5vw, 72px);
+  bottom: clamp(76px, 9vw, 112px);
+  border: 1px solid rgba(239,240,232,.35);
+  border-radius: 999px;
+  padding: 10px 13px;
+  color: rgba(239,240,232,.78);
+  background: transparent;
+  font: 9px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color .25s ease, background .25s ease, border-color .25s ease;
+}
+.studio-preloader--gsap .studio-preloader__skip span {
+  margin-left: 14px;
+  color: var(--experience-accent);
+}
+.studio-preloader--gsap .studio-preloader__skip:hover {
+  color: #10120e;
+  background: var(--experience-accent);
+  border-color: var(--experience-accent);
+}
+.studio-preloader--gsap .studio-preloader__caption {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.motion-route-veil {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  pointer-events: none;
+  background: var(--experience-accent);
+  clip-path: inset(100% 0 0 0);
+  will-change: clip-path;
+}
+
+.motion-roll {
+  position: relative;
+  display: inline;
+  white-space: pre;
+  vertical-align: bottom;
+  line-height: 1.35;
+}
+.motion-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  white-space: pre;
+  vertical-align: bottom;
+}
+.motion-char__base {
+  display: block;
+  white-space: pre;
+  transition: transform .34s var(--motion-ease-out);
+  transition-delay: calc(var(--char-index, 0) * 14ms);
+}
+.motion-char::after {
+  content: attr(data-char);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  display: block;
+  white-space: pre;
+  color: var(--green);
+  transform: translateY(0);
+  transition: transform .34s var(--motion-ease-out);
+  transition-delay: calc(var(--char-index, 0) * 14ms);
+}
+a:hover .motion-char__base,
+a:focus-visible .motion-char__base {
+  transform: translateY(-100%);
+}
+a:hover .motion-char::after,
+a:focus-visible .motion-char::after {
+  transform: translateY(-100%);
+}
+
+.motion-odometer {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+.motion-odometer__column {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+.motion-odometer__strip {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  will-change: transform;
+}
+.motion-odometer__strip > span {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+}
+.motion-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* GSAP pin owns positioning while the desktop work deck is active. */
+.project-stack {
+  position: relative;
+  width: 100%;
+  margin-top: 54px;
+  isolation: isolate;
+}
+.project-stack__stage {
+  position: relative;
+  top: auto;
+  height: min(90vh, 900px);
+  min-height: 610px;
+  max-height: 900px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper);
+}
+.project-stack__card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 0 clamp(34px, 7vw, 110px);
+  padding: 42px 0 35px;
+  margin: 0;
+  background: var(--paper);
+  clip-path: inset(0 0 0 0);
+  will-change: clip-path;
+}
+.project-stack__card .project-art {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  height: min(72vh, 680px);
+  min-height: 420px;
+  aspect-ratio: auto;
+}
+.project-stack__card .project-info {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-self: end;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 0 20px;
+}
+.project-stack__card .project-info h3 {
+  max-width: 580px;
+  font-size: clamp(34px, 4.4vw, 66px);
+  line-height: .96;
+}
+.project-stack__card .project-description {
+  max-width: 390px;
+  font-size: 13px;
+}
+.project-stack__card .project-type {
+  font-size: 9px;
+}
+.project-stack__card .project-number {
+  align-self: flex-start;
+  margin-top: 9px;
+}
+.project-stack__card .case-link {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  align-self: start;
+  margin-top: 0;
+}
+.project-stack__hud {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: 0;
+  width: min(34%, 340px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .08em;
+  pointer-events: none;
+}
+.project-stack__hud strong {
+  color: var(--ink);
+  font: 10px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.project-stack__hud i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line);
+}
+.project-stack__hud i b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Original procedural orb. The CSS disc remains the no-WebGL fallback. */
+.hero-composition {
+  isolation: isolate;
+}
+.hero-orb-canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-composition.has-webgl-orb .composition-disc {
+  opacity: 0;
+}
+.hero-composition .composition-crosshair,
+.hero-composition .composition-frame,
+.hero-composition .composition-line {
+  z-index: 2;
+}
+.hero-composition .composition-note,
+.hero-composition .composition-coordinate,
+.hero-composition .composition-index {
+  z-index: 3;
+}
+.orb-scene-switcher {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid rgba(232,238,215,.22);
+  border-radius: 999px;
+  background: rgba(13,17,10,.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+}
+.orb-scene-switcher button {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 10px;
+  color: rgba(235,239,224,.65);
+  background: transparent;
+  font: 8px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color .25s ease, background .25s ease;
+}
+.orb-scene-switcher button span {
+  margin-right: 6px;
+  opacity: .6;
+}
+.orb-scene-switcher button[aria-pressed="true"] {
+  color: #11130f;
+  background: var(--experience-accent);
+}
+.orb-scene-switcher button:focus-visible {
+  outline: 2px solid var(--experience-accent);
+  outline-offset: 3px;
+}
+
+
+/* Kononenko-inspired radial construction: a quiet eight-axis vision ring. */
+.hero-vision-orbit {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: min(56%, 430px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(214,229,175,.18);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  animation: vision-orbit-turn 52s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+  mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+}
+.hero-vision-orbit::before,
+.hero-vision-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgba(214,229,175,.16);
+  border-radius: 50%;
+}
+.hero-vision-orbit::after {
+  inset: 20%;
+  border-style: dashed;
+  opacity: .55;
+}
+.hero-vision-orbit span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(214,229,175,.32), transparent);
+  transform: rotate(var(--ray-angle)) translateY(-100%);
+  transform-origin: 50% 100%;
+}
+@keyframes vision-orbit-turn {
+  to { rotate: 360deg; }
+}
+
+/* Project visuals receive a pointer-centred light field and a measured depth plane. */
+.project-art {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  perspective: 1200px;
+}
+.project-art::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(194,217,108,.25), transparent 38%);
+  clip-path: circle(0% at var(--pointer-x) var(--pointer-y));
+  transition: opacity .3s ease, clip-path .6s var(--motion-ease-out);
+  mix-blend-mode: screen;
+}
+.project-art.has-radial-hover::after {
+  opacity: .82;
+  clip-path: circle(82% at var(--pointer-x) var(--pointer-y));
+}
+.project-stack__stage {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+.project-stack__card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.project-stack__card .project-art {
+  transform-style: preserve-3d;
+}
+
+/* Better line discipline for the typography masks. */
+.motion-line-mask {
+  margin-block: -.02em;
+  padding-block: .02em;
+}
+.motion-line {
+  white-space: nowrap;
+}
+
+/* Custom easing on link rules and micro-interactions. */
+.desktop-nav a::after,
+.header-contact::after,
+.case-link::after,
+.text-arrow::after {
+  transform-origin: left;
+  transition: transform .45s var(--motion-ease-out);
+}
+.desktop-nav a:hover::after,
+.header-contact:hover::after,
+.case-link:hover::after,
+.text-arrow:hover::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1099px) {
+  .project-stack { margin-top: 0; }
+  .project-stack__stage { min-height: 0; height: auto; }
+  .orb-scene-switcher { bottom: 12px; }
+}
+
+@media (max-width: 760px) {
+  .studio-preloader--gsap .studio-preloader__skip {
+    right: 22px;
+    bottom: 104px;
+  }
+  .studio-preloader--gsap .studio-preloader__bottom {
+    padding-bottom: 28px;
+  }
+  .orb-scene-switcher {
+    left: 14px;
+    bottom: 12px;
+    transform: none;
+    gap: 1px;
+  }
+  .orb-scene-switcher button {
+    padding: 8px 7px;
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-preloader--gsap,
+  .motion-route-veil,
+  .motion-line,
+  .motion-roll,
+  .motion-char,
+  .motion-char__base,
+  .motion-char::after,
+  .motion-odometer__strip,
+  .studio-preloader--gsap * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .motion-line { transform: none !important; opacity: 1 !important; }
+  .studio-preloader--gsap { display: none !important; }
+}
+
+/* Four independently feathered backdrop layers, matching the progressive HUD treatment. */
+.top-progressive-blur {
+  position: fixed;
+  z-index: 18;
+  inset: 0 0 auto;
+  height: 138px;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.top-progressive-blur i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  -webkit-backdrop-filter: blur(var(--layer-blur, 2px));
+  backdrop-filter: blur(var(--layer-blur, 2px));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,var(--layer-mask, .35)) 48%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,var(--layer-mask, .35)) 48%, transparent 100%);
+}
+.top-progressive-blur i:nth-child(1) { --layer-blur: 2px; --layer-mask: .18; }
+.top-progressive-blur i:nth-child(2) { --layer-blur: 5px; --layer-mask: .13; }
+.top-progressive-blur i:nth-child(3) { --layer-blur: 10px; --layer-mask: .08; }
+.top-progressive-blur i:nth-child(4) { --layer-blur: 18px; --layer-mask: .04; }
+
+@media (prefers-reduced-motion: reduce) {
+  .top-progressive-blur { display: none; }
+}
+
+
+/* The work sequence is reserved in the original grid before motion code executes.
+   Keeping the DOM and its dimensions in place prevents a late pin-spacer layout shift. */
+@media (min-width: 1100px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .project-grid--sequence {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    height: 210vh;
+    margin-top: 54px;
+    isolation: isolate;
+    perspective: 1800px;
+    transform-style: preserve-3d;
+  }
+
+  .project-grid--sequence > .project {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 5vh;
+    align-self: start;
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 0 clamp(34px, 7vw, 110px);
+    height: 90vh;
+    min-height: 610px;
+    max-height: 900px;
+    margin: 0;
+    padding: 42px 0 35px;
+    background: var(--paper);
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: clip-path, transform;
+  }
+
+  .project-grid--sequence > .project:first-child { z-index: 1; }
+  .project-grid--sequence > .project:nth-child(2) { z-index: 2; }
+
+  .project-grid--sequence .project-art {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: min(72vh, 680px);
+    min-height: 420px;
+    aspect-ratio: auto;
+    transform-style: preserve-3d;
+  }
+
+  .project-grid--sequence .project-info {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-self: end;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 0 20px;
+  }
+
+  .project-grid--sequence .project-info h3 {
+    max-width: 580px;
+    font-size: clamp(34px, 4.4vw, 66px);
+    line-height: .96;
+  }
+
+  .project-grid--sequence .project-description {
+    max-width: 390px;
+    font-size: 13px;
+  }
+
+  .project-grid--sequence .project-number {
+    align-self: flex-start;
+    margin-top: 9px;
+  }
+
+  .project-grid--sequence .case-link {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .project-grid--sequence .project-stack__hud {
+    position: sticky;
+    z-index: 10;
+    top: 5vh;
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: start;
+    width: min(34%, 340px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-top: 0;
+    color: var(--muted);
+    font: 9px var(--mono);
+    letter-spacing: .08em;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1099px), (max-height: 699px), (prefers-reduced-motion: reduce) {
+  .project-grid--sequence {
+    height: auto;
+  }
+  .project-grid--sequence > .project {
+    position: relative;
+    inset: auto;
+    grid-area: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .project-grid--sequence .project-art {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.08;
+  }
+  .project-grid--sequence .project-stack__hud { display: none; }
+}
+

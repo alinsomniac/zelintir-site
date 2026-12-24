@@ -1,170 +1,179 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Zelintir</title>
-<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a solid letter Z in real-time 3D, on black with acid lime, and scroll back to reverse it.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#000;--bone:#eceee6;--lime:#c6ff2e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0)}
-body{margin:0;background:var(--ink);color:var(--bone);font-family:"Bricolage Grotesque",system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#track{height:600vh}
-.line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000}
-.line.big{font-weight:700;font-size:clamp(4.2rem,13vw,10rem)}
-#bar{position:fixed;right:20px;top:30vh;width:1px;height:40vh;background:#ffffff26}
-#bar i{display:block;width:1px;height:100%;background:var(--lime);transform-origin:top;transform:scaleY(0)}
-.fallback #gl{display:none}
-.fallback body::after{content:"Z";position:fixed;inset:0;display:grid;place-items:center;font:700 70vmin/1 system-ui;color:var(--lime)}
-</style>
-</head>
-<body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<main>
-  <p class="line" data-in="-1" data-out=".14">Scroll into the dark.</p>
-  <p class="line" data-in=".22" data-out=".42">Everything starts as noise.</p>
-  <p class="line" data-in=".48" data-out=".66">Pressure gives it an edge.</p>
-  <h1 class="line big" data-in=".82" data-out="2">Zelintir</h1>
-  <div id="track"></div>
-</main>
-<div id="bar" aria-hidden="true"><i></i></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-(() => {
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
-const lines = [...document.querySelectorAll('.line')], fill = document.querySelector('#bar i');
-const clamp = v => Math.min(1, Math.max(0, v));
-const smooth = v => v * v * (3 - 2 * v);
-const target = () => clamp(scrollY / (document.documentElement.scrollHeight - innerHeight || 1));
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e9e8e2" />
+    <meta name="description" content="Zelintir is an independent digital studio shaping clear, distinctive websites for ambitious businesses. Strategy, design and development from Fes, Morocco." />
+    <meta property="og:title" content="Zelintir — Independent digital studio" />
+    <meta property="og:description" content="Make your business easier to choose. Clear thinking, distinctive design and carefully built websites." />
+    <meta property="og:type" content="website" />
+    <title>Zelintir — Make your business easier to choose</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/motion-engine.css" />
+    <link rel="stylesheet" href="/src/experience.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="zelintir-atmosphere" aria-hidden="true"><canvas></canvas></div>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="Zelintir home">zelintir</a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="#work">Work <span>01</span></a>
+          <a href="#approach">Approach <span>02</span></a>
+          <a href="#capabilities">Capabilities <span>03</span></a>
+        </nav>
+        <a class="header-contact" href="#contact">Start a project <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span>
+        </button>
+      </header>
 
-/* UI */
-function ui(p) {
-  fill.style.transform = `scaleY(${p})`;
-  for (const l of lines) {
-    const a = clamp((p - l.dataset.in) / .05) * clamp((l.dataset.out - p) / .05);
-    l.style.opacity = a;
-    l.style.transform = reduced ? 'none' : `translateY(${(1 - a) * 24}px)`;
-  }
-}
+      <main id="main" tabindex="-1">
+        <section class="hero section-pad" id="top">
+          <div class="hero-kicker">
+            <span>Independent digital studio</span>
+            <span>Fes, Morocco <i>—</i> Working worldwide</span>
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow">Clarity is a competitive advantage.</p>
+            <h1>Make your<br />business easier<br />to <em>choose.</em></h1>
+          </div>
+          <div class="hero-foot">
+            <p>We turn what makes your business valuable into a clear, distinctive website — designed, built and ready to do its job.</p>
+            <div class="hero-actions">
+              <a class="text-arrow" href="#work">Explore selected work <span aria-hidden="true">↓</span></a>
+              <a class="subtle-link" href="#contact">Start a conversation <span aria-hidden="true">↗</span></a>
+            </div>
+            <span class="hero-index">Z / 001—026</span>
+          </div>
+          <div class="hero-composition experience-bridge" aria-label="A continuous 3D field that changes as you explore the studio">
+            <p class="experience-bridge__label">A living visual system<strong>One form. Many states.</strong></p>
+            <p class="experience-bridge__note">Scroll to move through the field. The scene follows the story.</p>
+          </div>
+        </section>
 
-/* Scene */
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#gl'), antialias: false }); }
-catch (e) {
-  document.documentElement.classList.add('fallback');
-  addEventListener('scroll', () => ui(target())); ui(target()); return;
-}
-renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
-const N = mobile ? 18000 : 55000;
+        <section class="work section-pad" id="work">
+          <div class="section-top">
+            <p class="eyebrow">01 / Selected explorations</p>
+            <p class="section-aside">Independent concept studies.<br />A growing body of work.</p>
+          </div>
+          <div class="section-heading">
+            <h2>Ideas made<br /><em>tangible.</em></h2>
+            <p>Different businesses. Different challenges. One shared standard: the experience should make the value easier to see.</p>
+          </div>
 
-// The Z: one outline, extruded
-const Z = [[-2,2.4],[2,2.4],[2,1.55],[-.55,-1.55],[2,-1.55],[2,-2.4],[-2,-2.4],[-2,-1.55],[.55,1.55],[-2,1.55]];
-const inside = (x, y) => Z.reduce((c, a, i) => {
-  const b = Z[(i + 9) % 10];
-  return ((a[1] > y) !== (b[1] > y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) ? !c : c;
-}, false);
-const lens = Z.map((a, i) => Math.hypot(Z[(i+1)%10][0]-a[0], Z[(i+1)%10][1]-a[1]));
-const total = lens.reduce((s, v) => s + v);
-const R = Math.random, D = .55;
-function edge() {
-  let r = R() * total, i = 0;
-  while (r > lens[i]) r -= lens[i++];
-  const a = Z[i], b = Z[(i+1)%10], t = r / lens[i];
-  return { x: a[0]+(b[0]-a[0])*t, y: a[1]+(b[1]-a[1])*t, nx: (b[1]-a[1])/lens[i], ny: -(b[0]-a[0])/lens[i] };
-}
-const src = new Float32Array(N*3), dst = new Float32Array(N*3), nor = new Float32Array(N*3), info = new Float32Array(N*2);
-for (let i = 0; i < N; i++) {
-  const k = R(); let p, n;
-  if (k < .22) { const e = edge(); p = [e.x, e.y, R() < .5 ? D : -D]; n = [e.nx*.5, e.ny*.5, Math.sign(p[2])]; }
-  else if (k < .45) { const e = edge(); p = [e.x, e.y, (R()*2-1)*D]; n = [e.nx, e.ny, 0]; }
-  else { let x, y; do { x = R()*4-2; y = R()*4.8-2.4; } while (!inside(x, y)); p = [x, y, R() < .65 ? D : -D]; n = [0, 0, Math.sign(p[2])]; }
-  dst.set(p, i*3); nor.set(n, i*3);
-  // source: two loose spiral arms
-  const r = 1.5 + Math.pow(R(), .6) * 11, a = r*.55 + (i%2)*Math.PI + (R()-.5)*1.8;
-  src.set([Math.cos(a)*r, (R()-.5)*(9 - r*.4) , Math.sin(a)*r], i*3);
-  info.set([R(), k < .22 && R() < .3 || R() < .025 ? 1 : 0], i*2);
-}
-const geo = new THREE.BufferGeometry();
-[['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
-const uni = { uP:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
-const mat = new THREE.ShaderMaterial({
-  uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: `
-attribute vec3 aDst, aNor; attribute vec2 aInfo;
-uniform float uP,uT,uPx,uFocus,uMotion;
-varying vec3 vC; varying float vA;
-void main(){
-  float s=aInfo.x;
-  // assembly sweeps from the top of the letter downward
-  float delay=(2.4-aDst.y)/4.8*.6+s*.4;
-  float t=clamp((uP-.14-delay*.34)/.32,0.,1.);
-  t=t*t*t*(t*(t*6.-15.)+10.);
-  float ang=uP*2.4+uT*.025*uMotion;
-  vec3 a=position;
-  a.xz=mat2(cos(ang),sin(ang),-sin(ang),cos(ang))*a.xz;
-  vec3 p=mix(a,aDst,t);
-  float arc=sin(t*3.14159);
-  vec3 q=p*1.3+s*6.28;
-  vec3 turb=vec3(sin(q.y+uT*.6),sin(q.z+uT*.5),sin(q.x+uT*.7));
-  p+=turb*(arc*.9+(1.-t)*.25+t*.012)*mix(.4,1.,uMotion);
-  float sw=arc*(1.2+s);
-  p.xz=mat2(cos(sw),sin(sw),-sin(sw),cos(sw))*p.xz;
-  vec4 mv=modelViewMatrix*vec4(p,1.);
-  gl_Position=projectionMatrix*mv;
-  float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.);
-  gl_PointSize=uPx*(1.9+s*1.6+blur*4.)*(9./max(1.,-mv.z));
-  // light travels around the form as you scroll
-  float l=uP*5.-1.6;
-  float lit=max(dot(normalize(aNor),normalize(vec3(sin(l),.55,cos(l)))),0.);
-  vec3 bone=vec3(.86,.89,.82), lime=vec3(.776,1.,.18);
-  vec3 form=mix(bone*(.28+1.15*pow(lit,1.6)),lime,aInfo.y);
-  vC=mix(mix(bone*.55,lime,aInfo.y),form,t);
-  vA=min(1.,(1.15-blur*.85)*(1.+t*.2))*smoothstep(.3,2.,-mv.z);
-}`,
-  fragmentShader: `
-varying vec3 vC; varying float vA;
-void main(){
-  float d=length(gl_PointCoord-.5);
-  if(d>.5) discard;
-  gl_FragColor=vec4(vC,vA*smoothstep(.5,.15,d));
-}`
-});
-const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; scene.add(cloud);
+          <div class="project-grid project-grid--sequence">
+            <article class="project project-hospitality">
+              <a class="project-art art-hospitality" href="/work/hospitality-booking.html" aria-label="View the hospitality booking concept study">
+                <div class="stay-sky"></div><div class="stay-sun"></div><div class="stay-building"></div><div class="stay-pool"></div>
+                <span class="art-index">01 / HOSPITALITY</span>
+                <span class="art-caption">A slower kind of arrival.</span>
+                <span class="art-open" aria-hidden="true">↗</span>
+              </a>
+              <div class="project-info">
+                <div><p class="project-type">Independent concept study</p><h3>A Slower Arrival</h3><p class="project-description">A considered digital journey for a retreat — from first impression to booking enquiry.</p></div>
+                <span class="project-number">01</span>
+              </div>
+              <a class="case-link" href="/work/hospitality-booking.html">Explore the study <span aria-hidden="true">↗</span></a>
+            </article>
 
-/* Timeline: [progress, orbit, height, distance, lookX, lookY] */
-const keys = [[0,0,3.5,13,0,0],[.25,.9,1.4,8,0,0],[.52,-.85,-.8,10,0,0],[.7,0,0,10.5,0,0],[.8,.75,.4,8,.6,.9],[1,-.28,0,12.5,0,-.7]];
-function frame(p) {
-  let i = 0; while (i < keys.length-2 && p > keys[i+1][0]) i++;
-  const a = keys[i], b = keys[i+1], t = smooth(clamp((p-a[0])/(b[0]-a[0])));
-  const [, o, h, d, x, y] = a.map((v, j) => v + (b[j]-v)*t);
-  const dist = d * Math.max(1, .8 / camera.aspect);
-  camera.position.set(Math.sin(o)*dist, h, Math.cos(o)*dist);
-  camera.lookAt(x, y, 0);
-  uni.uFocus.value = camera.position.length();
-}
-function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  uni.uPx.value = renderer.getPixelRatio() * innerHeight / 850;
-}
-addEventListener('resize', resize); resize();
+            <article class="project project-product">
+              <a class="project-art art-product" href="/work/homeware-commerce.html" aria-label="View the homeware commerce concept study">
+                <div class="product-orbit"></div><div class="product-object"></div><div class="product-shadow"></div>
+                <span class="art-index">02 / OBJECTS & COMMERCE</span>
+                <span class="art-caption">Less, but considered.</span>
+                <span class="art-open" aria-hidden="true">↗</span>
+              </a>
+              <div class="project-info">
+                <div><p class="project-type">Independent concept study</p><h3>Objects, Considered</h3><p class="project-description">A focused product-commerce experience for a design-led homeware collection.</p></div>
+                <span class="project-number">02</span>
+              </div>
+              <a class="case-link" href="/work/homeware-commerce.html">Explore the study <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
 
-let p = target(), last = performance.now();
-renderer.setAnimationLoop(now => {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  p += (target() - p) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
-  if (!reduced) uni.uT.value += dt;
-  uni.uP.value = p;
-  // reduced motion: hold one camera angle, formed state follows scroll only
-  frame(reduced ? .7 : p);
-  ui(p);
-  renderer.render(scene, camera);
-});
-})();
-</script>
-</body>
+          <p class="portfolio-note"><span class="note-mark">i</span> These are self-initiated concept studies, not commissioned client projects. They demonstrate our design thinking; they do not represent client results.</p>
+        </section>
+
+        <section class="approach section-pad" id="approach">
+          <div class="section-top">
+            <p class="eyebrow">02 / The approach</p>
+            <p class="section-aside">Small by design.<br />Considered by default.</p>
+          </div>
+          <div class="approach-layout">
+            <h2>A website should do more than <em>exist.</em></h2>
+            <div class="approach-copy">
+              <p class="approach-lead">It should help people understand you, trust you, and know what to do next.</p>
+              <p>A website is often the first serious conversation between a business and a future client. We bring strategy, design and development into one clear process so that conversation feels coherent from the first impression to the final interaction.</p>
+              <p>We work independently and stay close to the details. You speak directly with the person shaping and building the experience — no layers of account management, no unnecessary theatre.</p>
+              <a class="text-arrow dark-arrow" href="#capabilities">What we bring to a project <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="principles">
+            <article><span>01</span><h3>Clarity</h3><p>Make the offer, the difference and the next step unmistakable.</p></article>
+            <article><span>02</span><h3>Conviction</h3><p>Build a distinct point of view instead of defaulting to a template.</p></article>
+            <article><span>03</span><h3>Craft</h3><p>Care about the details, from the first impression to the final interaction.</p></article>
+          </div>
+        </section>
+
+        <section class="capabilities section-pad" id="capabilities">
+          <div class="section-top">
+            <p class="eyebrow">03 / Capabilities</p>
+            <p class="section-aside">One connected process.<br />A clear line of responsibility.</p>
+          </div>
+          <div class="capabilities-layout">
+            <div class="capabilities-intro">
+              <h2>From first thought<br />to <em>live experience.</em></h2>
+              <p>We focus on the parts of a digital project that need to work together: what to say, how it should feel, and how it performs when people use it.</p>
+            </div>
+            <div class="capability-list">
+              <article><span class="cap-number">01</span><div><h3>Strategy & structure</h3><p>Understand the business, sharpen the message and give the experience a clear purpose.</p></div><span class="cap-symbol" aria-hidden="true">↗</span></article>
+              <article><span class="cap-number">02</span><div><h3>Art direction & design</h3><p>Develop a distinctive visual language and an interface that feels natural to use.</p></div><span class="cap-symbol" aria-hidden="true">↗</span></article>
+              <article><span class="cap-number">03</span><div><h3>Web development</h3><p>Build responsive, accessible and fast websites that work beyond the presentation.</p></div><span class="cap-symbol" aria-hidden="true">↗</span></article>
+              <article><span class="cap-number">04</span><div><h3>Launch & support</h3><p>Test carefully, launch with confidence and identify what should improve next.</p></div><span class="cap-symbol" aria-hidden="true">↗</span></article>
+            </div>
+          </div>
+          <div class="process-strip" aria-label="Our project process">
+            <span>Understand</span><i>→</i><span>Position</span><i>→</i><span>Direct</span><i>→</i><span>Design</span><i>→</i><span>Build</span><i>→</i><span>Verify</span><i>→</i><span>Launch</span>
+          </div>
+        </section>
+
+        <section class="contact section-pad" id="contact">
+          <div class="contact-top">
+            <p class="eyebrow">Have a meaningful project in mind?</p>
+            <span>FES / MOROCCO — AVAILABLE WORLDWIDE</span>
+          </div>
+          <div class="contact-main">
+            <div><p class="contact-pretitle">A good first step is a clear conversation.</p><h2>Let's make<br />it <em>matter.</em></h2></div>
+            <a class="contact-link" href="mailto:zelintir@gmail.com?subject=Project%20enquiry" aria-label="Email Zelintir about a project">↗</a>
+          </div>
+          <div class="contact-bottom">
+            <p>Tell us what you're building, where you want to go, and what isn't working yet. We'll take it from there.</p>
+            <a href="mailto:zelintir@gmail.com?subject=Project%20enquiry">zelintir@gmail.com <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="wordmark" href="/">zelintir</a>
+        <span>Independent by nature. Digital by design.</span>
+        <span>© <span id="year"></span> ZELINTIR</span>
+        <a href="#top" class="back-top">Back to top ↑</a>
+      </footer>
+
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" aria-hidden="true">
+        <a href="#work">Work <span>01</span></a>
+        <a href="#approach">Approach <span>02</span></a>
+        <a href="#capabilities">Capabilities <span>03</span></a>
+        <a href="#contact">Start a project <span>↗</span></a>
+      </nav>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/experience.js"></script>
+    <script type="module" src="/src/motion-engine.js"></script>
+    <script type="module" src="/src/particle-experience.js"></script>
+  </body>
 </html>

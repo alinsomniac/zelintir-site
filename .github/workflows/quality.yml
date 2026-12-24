@@ -1,0 +1,70 @@
+name: Website quality
+
+on:
+  push:
+    branches:
+      - main
+      - zelintir-v2
+  pull_request:
+    branches:
+      - main
+      - zelintir-v2
+
+concurrency:
+  group: zelintir-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Static, browser and production checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run static and accessibility regression checks
+        run: npm run check
+      - name: Build production site
+        run: npm run build
+      - name: Verify built pages and hosting assets
+        run: |
+          test -s dist/index.html
+          test -s dist/work/hospitality-booking.html
+          test -s dist/work/homeware-commerce.html
+          test -s dist/favicon.svg
+          test -s dist/404.html
+          test -s dist/404.css
+          test -s dist/_headers
+      - name: Install Chromium for browser QA
+        run: npx playwright install --with-deps chromium
+      - name: Start local production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zelintir-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/zelintir-preview.log
+          exit 1
+      - name: Run real-browser responsive and navigation checks
+        run: npm run browser:check
+        env:
+          SITE_URL: http://127.0.0.1:4173
+      - name: Upload browser QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zelintir-browser-qa
+          path: out/screenshots/
+          if-no-files-found: ignore
+          retention-days: 3
