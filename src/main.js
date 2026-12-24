@@ -72,9 +72,9 @@ const year = document.querySelector('#year');
 if (year) year.textContent = String(new Date().getFullYear());
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealTargets = document.querySelectorAll(
+const revealTargets = [...document.querySelectorAll(
   '.hero-copy, .hero-foot, .hero-composition, .section-heading, .project, .approach-layout, .principles article, .capabilities-intro, .capability-list article, .contact-main, .case-hero h1, .case-art-section, .case-narrative, .case-preview-section, .case-decisions, .case-outcome, .case-next'
-);
+)].filter((element) => !element.closest('.project-grid--sequence'));
 
 if (!reduceMotion && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries, currentObserver) => {
