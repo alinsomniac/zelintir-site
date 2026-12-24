@@ -5,12 +5,12 @@ const finePointer = window.matchMedia('(pointer: fine)').matches;
 const root = document.documentElement;
 const body = document.body;
 
-function readStorage(storage, key) {
-  try { return storage.getItem(key); } catch { return null; }
+function readStorage(storageName, key) {
+  try { return window[storageName].getItem(key); } catch { return null; }
 }
 
-function writeStorage(storage, key, value) {
-  try { storage.setItem(key, value); } catch { /* Storage can be unavailable in private contexts. */ }
+function writeStorage(storageName, key, value) {
+  try { window[storageName].setItem(key, value); } catch { /* Storage can be unavailable in private contexts. */ }
 }
 
 function clamp(value, min = 0, max = 1) {
@@ -19,7 +19,7 @@ function clamp(value, min = 0, max = 1) {
 
 /* Theme: dark graphite is the default; the warm paper version remains one click away. */
 const themeKey = 'zelintir-theme-v1';
-const initialTheme = readStorage(localStorage, themeKey) === 'light' ? 'light' : 'dark';
+const initialTheme = readStorage('localStorage', themeKey) === 'light' ? 'light' : 'dark';
 root.dataset.theme = initialTheme;
 const header = document.querySelector('.site-header');
 
@@ -43,7 +43,7 @@ if (header) {
 
   themeButton.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    writeStorage(localStorage, themeKey, root.dataset.theme);
+    writeStorage('localStorage', themeKey, root.dataset.theme);
     updateThemeControl();
   });
   updateThemeControl();
@@ -164,130 +164,6 @@ if (header) {
   }
 }
 
-/* First-visit loader: short, skippable on repeat visits, and omitted for reduced motion. */
-function mountPreloader() {
-  const seenKey = 'zelintir-intro-seen-v1';
-  if (reduceMotion || readStorage(sessionStorage, seenKey) === '1') {
-    body.classList.add('studio-loaded');
-    return;
-  }
-
-  writeStorage(sessionStorage, seenKey, '1');
-  const loader = document.createElement('div');
-  loader.className = 'studio-preloader';
-  loader.setAttribute('role', 'status');
-  loader.setAttribute('aria-label', 'Loading Zelintir');
-  loader.innerHTML = `
-    <div class="studio-preloader__mark" aria-hidden="true"><span>Z</span><i></i></div>
-    <div class="studio-preloader__bottom">
-      <span class="studio-preloader__wordmark">ZELINTIR®</span>
-      <span class="studio-preloader__counter" aria-hidden="true">00</span>
-      <span class="studio-preloader__caption">A DIGITAL STUDIO / FEZ, MOROCCO</span>
-    </div>
-    <div class="studio-preloader__track" aria-hidden="true"><i></i></div>`;
-  body.prepend(loader);
-
-  const counter = loader.querySelector('.studio-preloader__counter');
-  const track = loader.querySelector('.studio-preloader__track i');
-  const start = performance.now();
-  const duration = 880;
-
-  const tick = (now) => {
-    const progress = clamp((now - start) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const value = Math.round(eased * 100);
-    counter.textContent = String(value).padStart(2, '0');
-    track.style.transform = `scaleX(${progress})`;
-    if (progress < 1) {
-      window.requestAnimationFrame(tick);
-    } else {
-      loader.classList.add('is-complete');
-      body.classList.add('studio-loaded');
-      window.setTimeout(() => loader.remove(), 650);
-    }
-  };
-
-  window.requestAnimationFrame(tick);
-}
-mountPreloader();
-
-/* Page veil: internal page changes get a quick mask transition, not a full SPA framework. */
-const routeVeil = document.createElement('div');
-routeVeil.className = 'route-veil';
-routeVeil.setAttribute('aria-hidden', 'true');
-body.append(routeVeil);
-
-const routePendingKey = 'zelintir-route-pending-v1';
-if (!reduceMotion && readStorage(sessionStorage, routePendingKey) === '1') {
-  writeStorage(sessionStorage, routePendingKey, '0');
-  body.classList.add('route-entering');
-  window.setTimeout(() => body.classList.remove('route-entering'), 680);
-}
-
-if (!reduceMotion) {
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.target && link.target !== '_self') return;
-    if (link.hasAttribute('download')) return;
-
-    let destination;
-    try { destination = new URL(link.href, window.location.href); } catch { return; }
-    if (destination.origin !== window.location.origin) return;
-    if (destination.hash || destination.pathname === window.location.pathname) return;
-
-    event.preventDefault();
-    writeStorage(sessionStorage, routePendingKey, '1');
-    body.classList.add('route-leaving');
-    window.setTimeout(() => window.location.assign(destination.href), 320);
-  });
-}
-
-/* Split display headings into words for a restrained editorial reveal. */
-function splitDisplayHeadings() {
-  if (reduceMotion || !('IntersectionObserver' in window)) return;
-  const headings = document.querySelectorAll(
-    '.hero h1, .section-heading h2, .approach h2, .capabilities h2, .contact h2, .case-hero h1, .case-next h2'
-  );
-  const observer = new IntersectionObserver((entries, currentObserver) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('words-in');
-      currentObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0.22 });
-
-  headings.forEach((heading) => {
-    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    let wordIndex = 0;
-
-    nodes.forEach((node) => {
-      if (!node.nodeValue.trim()) return;
-      const fragment = document.createDocumentFragment();
-      node.nodeValue.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) {
-          fragment.append(document.createTextNode(part));
-        } else {
-          const word = document.createElement('span');
-          word.className = 'experience-word';
-          word.style.setProperty('--word-index', String(wordIndex++));
-          word.textContent = part;
-          fragment.append(word);
-        }
-      });
-      node.replaceWith(fragment);
-    });
-
-    heading.classList.add('experience-words');
-    observer.observe(heading);
-  });
-}
-splitDisplayHeadings();
-
 /* Capability rows dim their siblings and drive a compact visual preview. */
 function mountCapabilityPreview() {
   const intro = document.querySelector('.capabilities-intro');
@@ -380,113 +256,6 @@ function mountArtworkCursor() {
   }, { passive: true });
 }
 mountArtworkCursor();
-
-/* Sticky, scroll-driven project sequence on large screens; the mobile grid stays untouched. */
-function mountPinnedProjects() {
-  const grid = document.querySelector('.project-grid');
-  if (!grid) return;
-
-  const cards = [...grid.querySelectorAll(':scope > .project')];
-  if (cards.length < 2) return;
-
-  const query = window.matchMedia('(min-width: 1100px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
-  let shell = null;
-  let stage = null;
-  let hudCount = null;
-  let hudProgress = null;
-  let frameRequested = false;
-  const parent = grid.parentNode;
-
-  const update = () => {
-    frameRequested = false;
-    if (!shell || !stage) return;
-
-    const rect = shell.getBoundingClientRect();
-    const scrollRange = Math.max(1, shell.offsetHeight - stage.offsetHeight);
-    const progress = clamp((window.innerHeight * 0.08 - rect.top) / scrollRange);
-    const scaled = progress * (cards.length - 1);
-    const activeIndex = Math.min(cards.length - 1, Math.floor(scaled + 0.04));
-
-    cards.forEach((card, index) => {
-      const reveal = index === 0 ? 1 : clamp(scaled - index + 1);
-      card.style.setProperty('--stack-wipe', index === 0 ? '0%' : `${(1 - reveal) * 100}%`);
-      const hidden = index > 0 ? reveal < 0.97 : scaled >= 1;
-      card.inert = hidden;
-      card.setAttribute('aria-hidden', String(hidden));
-    });
-
-    if (hudCount) hudCount.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
-    if (hudProgress) hudProgress.style.transform = `scaleX(${progress})`;
-  };
-
-  const queueUpdate = () => {
-    if (frameRequested) return;
-    frameRequested = true;
-    window.requestAnimationFrame(update);
-  };
-
-  const mount = () => {
-    if (shell || !query.matches) return;
-    shell = document.createElement('div');
-    shell.className = 'project-stack';
-    shell.setAttribute('aria-label', 'Selected concept studies');
-    stage = document.createElement('div');
-    stage.className = 'project-stack__stage';
-    stage.setAttribute('role', 'region');
-    stage.setAttribute('aria-label', 'Scroll through selected work');
-
-    const hud = document.createElement('div');
-    hud.className = 'project-stack__hud';
-    hud.innerHTML = '<span>SELECTED WORK</span><strong>01 / 02</strong><i><b></b></i>';
-    hudCount = hud.querySelector('strong');
-    hudProgress = hud.querySelector('b');
-    stage.append(hud, ...cards);
-    shell.append(stage);
-    parent.insertBefore(shell, grid);
-    grid.remove();
-
-    shell.style.height = `${Math.max(window.innerHeight * cards.length, 1400)}px`;
-    cards.forEach((card, index) => {
-      card.classList.add('project-stack__card');
-      card.style.setProperty('--stack-wipe', index === 0 ? '0%' : '100%');
-      card.inert = index > 0;
-      card.setAttribute('aria-hidden', String(index > 0));
-    });
-
-    window.addEventListener('scroll', queueUpdate, { passive: true });
-    window.addEventListener('resize', resize);
-    update();
-  };
-
-  const unmount = () => {
-    if (!shell) return;
-    window.removeEventListener('scroll', queueUpdate);
-    window.removeEventListener('resize', resize);
-    parent.insertBefore(grid, shell);
-    grid.replaceChildren(...cards);
-    shell.remove();
-    cards.forEach((card) => {
-      card.classList.remove('project-stack__card');
-      card.inert = false;
-      card.removeAttribute('aria-hidden');
-      card.style.removeProperty('--stack-wipe');
-    });
-    shell = null;
-    stage = null;
-    hudCount = null;
-    hudProgress = null;
-  };
-
-  function resize() {
-    if (!shell) return;
-    shell.style.height = `${Math.max(window.innerHeight * cards.length, 1400)}px`;
-    update();
-  }
-
-  query.addEventListener('change', (event) => event.matches ? mount() : unmount());
-  mount();
-}
-mountPinnedProjects();
 
 /* Small year details stay current without editing page markup. */
 document.querySelectorAll('[data-current-year], #year').forEach((node) => {
