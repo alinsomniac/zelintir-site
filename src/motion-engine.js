@@ -329,6 +329,9 @@ function mountPinnedWork() {
 
     const progressFill = hud.querySelector('b');
     const count = hud.querySelector('strong');
+    stage.style.perspective = '1800px';
+    stage.style.transformStyle = 'preserve-3d';
+
     const timeline = gsap.timeline({
       scrollTrigger: {
         trigger: shell,
@@ -348,6 +351,14 @@ function mountPinnedWork() {
             card.setAttribute('aria-hidden', String(!active));
           });
           gsap.set(progressFill, { scaleX: self.progress });
+          const cushionRange = window.innerHeight * 0.25;
+          const scrollRange = window.innerHeight * (cards.length - 1) * 1.2;
+          const distanceFromEdge = Math.min(self.progress, 1 - self.progress) * scrollRange;
+          const q = Math.max(0, Math.min(1, 1 - distanceFromEdge / Math.max(1, cushionRange)));
+          const cushion = cushionRange * q * q * q * (4 - q) / 16;
+          const direction = self.progress < 0.5 ? 1 : -1;
+          const dpr = window.devicePixelRatio || 1;
+          stage.style.translate = `0 ${Math.round(cushion * direction * dpr) / dpr}px`;
         }
       }
     });
@@ -356,6 +367,7 @@ function mountPinnedWork() {
       const position = index;
       const previous = cards[index];
       timeline
+        .fromTo(card, { rotationX: -13, z: -180, scale: 0.94, yPercent: 9 }, { rotationX: 0, z: 0, scale: 1, yPercent: 0, duration: 1, ease: 'none' }, position)
         .to(card, { clipPath: 'inset(0% 0 0 0)', duration: 1, ease: 'none' }, position)
         .fromTo(card.querySelector('.project-art'), { scale: 1.12 }, { scale: 1, duration: 1, ease: 'power2.out' }, position)
         .to(previous.querySelector('.project-art'), { yPercent: -9, scale: 1.025, duration: 0.58, ease: 'none' }, position)
@@ -367,6 +379,9 @@ function mountPinnedWork() {
     return () => {
       timeline.scrollTrigger?.kill();
       timeline.kill();
+      stage.style.removeProperty('translate');
+      stage.style.removeProperty('perspective');
+      stage.style.removeProperty('transform-style');
       cards.forEach((card) => {
         card.classList.remove('project-stack__card');
         card.inert = false;
@@ -413,6 +428,23 @@ function mountTextRolls() {
   });
 }
 mountTextRolls();
+
+/* Pointer-centred radial expansion on project artwork, kept entirely decorative. */
+function mountRadialArtwork() {
+  if (reducedMotion || !finePointer) return;
+  gsap.utils.toArray('.project-art').forEach((art) => {
+    art.addEventListener('pointermove', (event) => {
+      const rect = art.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      art.style.setProperty('--pointer-x', `${x}%`);
+      art.style.setProperty('--pointer-y', `${y}%`);
+    }, { passive: true });
+    art.addEventListener('pointerenter', () => art.classList.add('has-radial-hover'));
+    art.addEventListener('pointerleave', () => art.classList.remove('has-radial-hover'));
+  });
+}
+mountRadialArtwork();
 
 /* Odometer treatment is limited to portfolio indices, never invented business metrics. */
 function mountIndexOdometers() {
