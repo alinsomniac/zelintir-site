@@ -42,7 +42,7 @@ html{overflow-x:hidden;overflow-x:clip}
 #contact input,#contact textarea{font-size:max(16px,1em);min-height:44px;min-width:0;width:100%;box-sizing:border-box}
 #contact button{min-height:48px}
 @media(max-width:800px),(pointer:coarse){
-  #track{height:2320vh}
+  #track{height:1480vh}
   #bar{right:10px}
   .line{font-size:clamp(1.9rem,8.4vw,3.2rem);right:6vw}
   .line.big{font-size:clamp(4rem,19vw,8rem)}
@@ -106,10 +106,10 @@ const target = () => {
   const max = document.documentElement.scrollHeight - innerHeight || 1;
   if (document.documentElement.classList.contains('fallback')) return clamp(scrollY / max);
   // Measured in track units, not innerHeight, so a collapsing mobile address bar never shifts the timeline.
-  // Phones get a slightly shorter opening (4.2 screens instead of 5); later stages keep their length.
-  const phone = mobileQuery.matches, unit = track.offsetHeight / (phone ? 23.2 : 24);
-  const base = unit * (phone ? 4.2 : 5) || 1;
-  const built = base + unit * 10;
+  // Phones need far less swiping: opening 2.8 screens (desktop 5), blueprint and building 6 (10), flight 5 (8).
+  const phone = mobileQuery.matches, unit = track.offsetHeight / (phone ? 14.8 : 24);
+  const base = unit * (phone ? 2.8 : 5) || 1;
+  const built = base + unit * (phone ? 6 : 10);
   return scrollY <= base ? clamp(scrollY / base) : scrollY <= built ? 1 + 1.4 * clamp((scrollY - base) / (built - base || 1)) : 2.4 + clamp((scrollY - built) / (max - built || 1));
 };
 
@@ -917,7 +917,7 @@ renderer.setAnimationLoop(now => {
   if (raw < .25) slow = Math.max(0, slow + (raw > .025 ? raw : -raw));
   if (slow > 1.5 && quality > 1) { quality = Math.max(1, quality - .25); slow = 0; resize(true); }
   age += dt;
-  u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+  u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * (mobile ? 9 : 5)));   // phones follow the finger more closely
   if (!reduced) uni.uT.value += dt;
   const p = Math.min(1, u), e = clamp((u - 1) / 1.4) * 1.4, j = clamp(u - 2.4);
   uni.uP.value = p; uni.uE.value = e;
