@@ -493,3 +493,31 @@ a:focus-visible .motion-char::after {
   .motion-line { transform: none !important; opacity: 1 !important; }
   .studio-preloader--gsap { display: none !important; }
 }
+
+/* Four independently feathered backdrop layers, matching the progressive HUD treatment. */
+.top-progressive-blur {
+  position: fixed;
+  z-index: 18;
+  inset: 0 0 auto;
+  height: 138px;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.top-progressive-blur i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  -webkit-backdrop-filter: blur(var(--layer-blur, 2px));
+  backdrop-filter: blur(var(--layer-blur, 2px));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,var(--layer-mask, .35)) 48%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,var(--layer-mask, .35)) 48%, transparent 100%);
+}
+.top-progressive-blur i:nth-child(1) { --layer-blur: 2px; --layer-mask: .18; }
+.top-progressive-blur i:nth-child(2) { --layer-blur: 5px; --layer-mask: .13; }
+.top-progressive-blur i:nth-child(3) { --layer-blur: 10px; --layer-mask: .08; }
+.top-progressive-blur i:nth-child(4) { --layer-blur: 18px; --layer-mask: .04; }
+
+@media (prefers-reduced-motion: reduce) {
+  .top-progressive-blur { display: none; }
+}
