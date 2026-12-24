@@ -160,6 +160,15 @@ if (host && !reducedMotion) {
         gl.clearColor(0, 0, 0, 0);
 
         host.classList.add('has-webgl-orb');
+        const visionOrbit = document.createElement('div');
+        visionOrbit.className = 'hero-vision-orbit';
+        visionOrbit.setAttribute('aria-hidden', 'true');
+        for (let index = 0; index < 8; index += 1) {
+          const ray = document.createElement('span');
+          ray.style.setProperty('--ray-angle', `${index * 45}deg`);
+          visionOrbit.append(ray);
+        }
+        host.append(visionOrbit);
 
         const switcher = document.createElement('div');
         switcher.className = 'orb-scene-switcher';
@@ -281,6 +290,7 @@ if (host && !reducedMotion) {
           host.classList.remove('has-webgl-orb');
           canvas.remove();
           switcher.remove();
+          visionOrbit.remove();
         }, { once: true });
       } else {
         canvas.remove();
