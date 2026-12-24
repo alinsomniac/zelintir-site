@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zelintir</title>
-<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a solid letter Z in real-time 3D, on black with acid lime, and scroll back to reverse it.">
+<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a 3D letter Z, then into a blue architectural floor plan that rises into a wireframe and becomes a lit, solid building. Scroll back to reverse it.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +11,8 @@
 html{scroll-padding-top:env(safe-area-inset-top,0)}
 body{margin:0;background:var(--ink);color:var(--bone);font-family:"Bricolage Grotesque",system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#track{height:600vh}
+#track{height:1600vh}
+.fallback #track{height:600vh}
 .line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000}
 .line.big{font-weight:700;font-size:clamp(4.2rem,13vw,10rem)}
 #bar{position:fixed;right:20px;top:30vh;width:1px;height:40vh;background:#ffffff26}
@@ -62,15 +63,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
 const lines = [...document.querySelectorAll('.line')], fill = document.querySelector('#bar i');
+const track = document.querySelector('#track');
 const clamp = v => Math.min(1, Math.max(0, v));
 const smooth = v => v * v * (3 - 2 * v);
-const target = () => clamp(scrollY / (document.documentElement.scrollHeight - innerHeight || 1));
+const ramp = (v, a, b) => smooth(clamp((v - a) / (b - a)));
+// Scroll position: 0..1 is the original sequence (same length as before), 1..2 is blueprint and building
+const target = () => {
+  const max = document.documentElement.scrollHeight - innerHeight || 1;
+  if (document.documentElement.classList.contains('fallback')) return clamp(scrollY / max);
+  const base = track.offsetHeight * 6 / 16 - innerHeight || 1;
+  return scrollY <= base ? clamp(scrollY / base) : 1 + 1.4 * clamp((scrollY - base) / (max - base || 1));
+};
 
 /* UI */
-function ui(p) {
-  fill.style.transform = `scaleY(${p})`;
+function ui(p, e = 0) {
+  fill.style.transform = `scaleY(${document.documentElement.classList.contains('fallback') ? p : (p + e) / 2.4})`;
   for (const l of lines) {
-    const a = clamp((p - l.dataset.in) / .05) * clamp((l.dataset.out - p) / .05);
+    let a = clamp((p - l.dataset.in) / .05) * clamp((l.dataset.out - p) / .05);
+    a *= 1 - clamp(e / .07);
     l.style.opacity = a;
     l.style.transform = reduced ? 'none' : `translateY(${(1 - a) * 24}px)`;
   }
@@ -78,14 +88,117 @@ function ui(p) {
 
 /* Scene */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#gl'), antialias: false }); }
+try { renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#gl'), antialias: true }); }
 catch (e) {
   document.documentElement.classList.add('fallback');
   addEventListener('scroll', () => ui(target())); ui(target()); return;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
 const N = mobile ? 18000 : 55000;
+
+/* Architecture: every line is a segment on the ground plane (x, z) */
+const WHITE = [.92,.96,1], CYAN = [.36,.86,1];
+const FLOORS = 3, H = 1.15;
+const P = [], C = [], A = [], M = []; // position, colour, alpha, meta(level, detail)
+const plan = [];                      // ground segments that receive particles
+const vert = (x, y, z, c, a, lv, det) => { P.push(x,y,z); C.push(...c); A.push(a); M.push(lv, det); };
+function seg(x1, z1, x2, z2, c = WHITE, a = 1, { wall = false, det = 0 } = {}) {
+  vert(x1,0,z1,c,a,0,det); vert(x2,0,z2,c,a,0,det);
+  if (det < 2) plan.push([x1,z1,x2,z2]);
+  if (!wall) return;
+  for (let f = 0; f < FLOORS; f++) {
+    const y = (f+1)*H;
+    vert(x1,y,z1,c,a*.85,f,0); vert(x2,y,z2,c,a*.85,f,0);
+    for (const [x,z] of [[x1,z1],[x2,z2]]) { vert(x,f*H,z,c,a*.55,f,0); vert(x,y,z,c,a*.55,f,0); }
+  }
+}
+// Double-line wall along one axis, with openings [start, end]
+const solid = [];
+function wall(axis, at, from, to, gaps = [], t = .07) {
+  const s = (u1, v1, u2, v2, o) => axis === 'x' ? seg(u1,v1,u2,v2,WHITE,1,o) : seg(v1,u1,v2,u2,WHITE,1,o);
+  let u = from;
+  for (const [g0, g1] of [...gaps, [to, to]]) {
+    if (g0 > u) solid.push(axis === 'x' ? [u, at-t, g0-u, 2*t] : [at-t, u, 2*t, g0-u]);
+    if (g0 > u) for (const v of [at-t, at+t]) s(u, v, g0, v, { wall: true });
+    if (g1 > g0) { s(g0, at-t, g0, at+t); s(g1, at-t, g1, at+t); }
+    u = g1;
+  }
+}
+function arc(cx, cz, r, a0, a1) {
+  for (let i = 0; i < 10; i++) {
+    const a = a0 + (a1-a0)*i/10, b = a0 + (a1-a0)*(i+1)/10;
+    seg(cx+Math.cos(a)*r, cz+Math.sin(a)*r, cx+Math.cos(b)*r, cz+Math.sin(b)*r, CYAN, .6, { det: 1 });
+  }
+}
+const rect = (x0, z0, x1, z1, c, a, o) => { seg(x0,z0,x1,z0,c,a,o); seg(x1,z0,x1,z1,c,a,o); seg(x1,z1,x0,z1,c,a,o); seg(x0,z1,x0,z0,c,a,o); };
+
+// Envelope, corridor and rooms
+wall('x', -4, -6, 6, [], .11); wall('x', 4, -6, 6, [[-.45,.45]], .11);
+wall('z', -6, -4, 4, [], .11); wall('z', 6, -4, 4, [], .11);
+const north = [-4.9,-2,.8,3.9], south = [-4.6,-1.4,3];
+wall('x', -.75, -6, 6, north.map(x => [x, x+.75]));
+wall('x', .75, -6, 6, south.map(x => [x, x+.75]));
+for (const x of [-3, 0, 2.5]) wall('z', x, -4, -.75);
+for (const x of [-2, 2]) wall('z', x, .75, 4);
+// Doors: leaf and swing
+for (const [list, z, dir] of [[north,-.75,-1],[south,.75,1]]) for (const x of list) {
+  seg(x, z, x, z+dir*.75, CYAN, .95, { det: 1 });
+  arc(x, z, .75, 0, dir*Math.PI/2);
+}
+// Windows
+for (const x of [-4.5,-1.5,1.25,4.25]) for (const z of [-4,4]) rect(x-.75, z-.04, x+.75, z+.04, CYAN, 1);
+for (const z of [-2.4,2.4]) for (const x of [-6,6]) rect(x-.04, z-.75, x+.04, z+.75, CYAN, 1);
+// Stair and lift core
+rect(4.3,-3.7,5.7,-1.2,CYAN,.8,{ wall: true });
+for (let z = -3.4; z < -1.3; z += .26) seg(4.3, z, 5.7, z, CYAN, .7, { det: 1 });
+rect(2.8,-3.75,3.8,-2.75,CYAN,.9,{ wall: true });
+seg(2.8,-3.75,3.8,-2.75,CYAN,.6,{ det: 1 }); seg(3.8,-3.75,2.8,-2.75,CYAN,.6,{ det: 1 });
+// Furniture
+for (const [x,z,w,d] of [[-5.3,-3.3,1.2,.7],[-2.2,-3.1,1.4,.8],[.5,-2.9,1.4,1],[-5.2,2,1.6,1.2],[-.9,1.8,1.8,.9],[3.2,2.1,1.7,1]])
+  rect(x, z, x+w, z+d, CYAN, .4, { det: 1 });
+// Dimension lines and ticks
+const tick = (x, z) => seg(x-.11, z+.11, x+.11, z-.11, WHITE, .8, { det: 1 });
+seg(-6,-4.75,6,-4.75,CYAN,.55,{ det: 1 });
+for (const x of [-6,-3,0,2.5,6]) { tick(x,-4.75); seg(x,-4.95,x,-4.2,CYAN,.4,{ det: 1 }); }
+seg(-6.75,-4,-6.75,4,CYAN,.55,{ det: 1 });
+for (const z of [-4,-.75,.75,4]) { tick(-6.75,z); seg(-6.95,z,-6.2,z,CYAN,.4,{ det: 1 }); }
+// Drafting grid (not fed by particles)
+for (let x = -16; x <= 16; x++) seg(x,-12,x,12,CYAN,x%4 ? .05 : .11,{ det: 2 });
+for (let z = -12; z <= 12; z++) seg(-16,z,16,z,CYAN,z%4 ? .05 : .11,{ det: 2 });
+
+const lineGeo = new THREE.BufferGeometry();
+[['position',P,3],['aCol',C,3],['aA',A,1],['aMeta',M,2]].forEach(([n,a,s]) => lineGeo.setAttribute(n, new THREE.Float32BufferAttribute(a, s)));
+const lineUni = { uDraw:{value:0}, uRise:{value:0}, uBuild:{value:0} };
+const drawing = new THREE.LineSegments(lineGeo, new THREE.ShaderMaterial({
+  uniforms: lineUni, transparent: true, depthWrite: false,
+  vertexShader: `
+attribute vec3 aCol; attribute float aA; attribute vec2 aMeta;
+uniform float uDraw,uRise,uBuild;
+varying vec3 vC; varying float vA;
+float ease(float k){
+  float r=clamp((uRise-k*.16)/.68,0.,1.);
+  return r*r*r*(r*(r*6.-15.)+10.);
+}
+void main(){
+  float lv=aMeta.x, r=ease(lv);
+  vec3 p=position;
+  // each storey rides on top of the one below, so the frame never splits
+  float below=${H.toFixed(2)}*(step(.5,lv)*ease(0.)+step(1.5,lv)*ease(1.));
+  p.y=below+(position.y-lv*${H.toFixed(2)})*r;
+  float d=clamp((position.x+7.)/14.,0.,1.)*.7;
+  vA=aA*smoothstep(d,d+.3,uDraw);
+  if(aMeta.x>.5) vA*=smoothstep(0.,.12,r);
+  if(aMeta.y>.5) vA*=1.-uRise*(aMeta.y>1.5?.4:.65);
+  vA*=1.-uBuild*(aMeta.y>.5?1.:.8);
+  vC=aCol;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+}`,
+  fragmentShader: `
+varying vec3 vC; varying float vA;
+void main(){ gl_FragColor=vec4(vC,vA); }`
+}));
+drawing.frustumCulled = false; drawing.visible = false; scene.add(drawing);
 
 // The Z: one outline, extruded
 const Z = [[-2,2.4],[2,2.4],[2,1.55],[-.55,-1.55],[2,-1.55],[2,-2.4],[-2,-2.4],[-2,-1.55],[.55,1.55],[-2,1.55]];
@@ -103,7 +216,9 @@ function edge() {
   return { x: a[0]+(b[0]-a[0])*t, y: a[1]+(b[1]-a[1])*t, nx: (b[1]-a[1])/lens[i], ny: -(b[0]-a[0])/lens[i] };
 }
 const src = new Float32Array(N*3), dst = new Float32Array(N*3), nor = new Float32Array(N*3), info = new Float32Array(N*2);
-for (let i = 0; i < N; i++) {
+const onPlan = new Float32Array(N*3);
+const lengths = plan.map(s => Math.hypot(s[2]-s[0], s[3]-s[1])), planTotal = lengths.reduce((s, v) => s + v);
+for (let i = 0, j = 0, run = lengths[0]; i < N; i++) {
   const k = R(); let p, n;
   if (k < .22) { const e = edge(); p = [e.x, e.y, R() < .5 ? D : -D]; n = [e.nx*.5, e.ny*.5, Math.sign(p[2])]; }
   else if (k < .45) { const e = edge(); p = [e.x, e.y, (R()*2-1)*D]; n = [e.nx, e.ny, 0]; }
@@ -113,15 +228,25 @@ for (let i = 0; i < N; i++) {
   const r = 1.5 + Math.pow(R(), .6) * 11, a = r*.55 + (i%2)*Math.PI + (R()-.5)*1.8;
   src.set([Math.cos(a)*r, (R()-.5)*(9 - r*.4) , Math.sin(a)*r], i*3);
   info.set([R(), k < .22 && R() < .3 || R() < .025 ? 1 : 0], i*2);
+  // plan: even spread by line length
+  const at = (i + .5) / N * planTotal;
+  while (at > run && j < plan.length-1) run += lengths[++j];
+  const s = plan[j], u = clamp(1 - (run - at) / (lengths[j] || 1));
+  onPlan.set([s[0]+(s[2]-s[0])*u, 0, s[1]+(s[3]-s[1])*u], i*3);
+}
+// shuffle destinations so neighbouring particles do not travel as blocks
+for (let i = N-1; i > 0; i--) {
+  const j = Math.floor(R()*(i+1)), a = i*3, b = j*3;
+  for (let c = 0; c < 3; c++) [onPlan[a+c], onPlan[b+c]] = [onPlan[b+c], onPlan[a+c]];
 }
 const geo = new THREE.BufferGeometry();
-[['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
-const uni = { uP:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
+[['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2],['aPlan',onPlan,3]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
+const uni = { uP:{value:0}, uE:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
 const mat = new THREE.ShaderMaterial({
   uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
-attribute vec3 aDst, aNor; attribute vec2 aInfo;
-uniform float uP,uT,uPx,uFocus,uMotion;
+attribute vec3 aDst, aNor, aPlan; attribute vec2 aInfo;
+uniform float uP,uE,uT,uPx,uFocus,uMotion;
 varying vec3 vC; varying float vA;
 void main(){
   float s=aInfo.x;
@@ -129,6 +254,9 @@ void main(){
   float delay=(2.4-aDst.y)/4.8*.6+s*.4;
   float t=clamp((uP-.14-delay*.34)/.32,0.,1.);
   t=t*t*t*(t*(t*6.-15.)+10.);
+  // second journey: the letter lays itself down into the floor plan
+  float m=clamp((uE-.02-(clamp((aPlan.x+7.)/14.,0.,1.)*.6+s*.4)*.16)/.22,0.,1.);
+  m=m*m*m*(m*(m*6.-15.)+10.);
   float ang=uP*2.4+uT*.025*uMotion;
   vec3 a=position;
   a.xz=mat2(cos(ang),sin(ang),-sin(ang),cos(ang))*a.xz;
@@ -136,20 +264,26 @@ void main(){
   float arc=sin(t*3.14159);
   vec3 q=p*1.3+s*6.28;
   vec3 turb=vec3(sin(q.y+uT*.6),sin(q.z+uT*.5),sin(q.x+uT*.7));
-  p+=turb*(arc*.9+(1.-t)*.25+t*.012)*mix(.4,1.,uMotion);
+  p+=turb*(arc*.9+(1.-t)*.25+t*.012*(1.-m))*mix(.4,1.,uMotion);
   float sw=arc*(1.2+s);
   p.xz=mat2(cos(sw),sin(sw),-sin(sw),cos(sw))*p.xz;
+  p=mix(p,aPlan,m);
+  float lift=sin(m*3.14159);
+  p+=turb*lift*.45*uMotion;
+  p.y+=lift*s*1.2;
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
-  float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.);
-  gl_PointSize=uPx*(1.9+s*1.6+blur*4.)*(9./max(1.,-mv.z));
+  float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.)*(1.-m);
+  gl_PointSize=uPx*(1.9+s*1.6+blur*4.)*(9./max(1.,-mv.z))*mix(1.,1.15,m);
   // light travels around the form as you scroll
   float l=uP*5.-1.6;
   float lit=max(dot(normalize(aNor),normalize(vec3(sin(l),.55,cos(l)))),0.);
   vec3 bone=vec3(.86,.89,.82), lime=vec3(.776,1.,.18);
   vec3 form=mix(bone*(.28+1.15*pow(lit,1.6)),lime,aInfo.y);
   vC=mix(mix(bone*.55,lime,aInfo.y),form,t);
+  vC=mix(vC,mix(vec3(.75,.85,.95),vec3(.36,.86,1.),aInfo.y),m);
   vA=min(1.,(1.15-blur*.85)*(1.+t*.2))*smoothstep(.3,2.,-mv.z);
+  vA*=mix(1.,.55,m)*(1.-smoothstep(.34,.52,uE));
 }`,
   fragmentShader: `
 varying vec3 vC; varying float vA;
@@ -161,16 +295,146 @@ void main(){
 });
 const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; scene.add(cloud);
 
+/* The drawing sheet: paper, hatched walls, lettering and title block */
+const S = mobile ? 90 : 130;
+const paper = document.createElement('canvas'); paper.width = 17*S; paper.height = 13*S;
+const sheetTex = new THREE.CanvasTexture(paper);
+sheetTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+function draw() {
+  const g = paper.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);
+  g.fillStyle = '#0b326c'; g.fillRect(0,0,paper.width,paper.height);
+  for (let i = 0; i < 26000; i++) {
+    g.fillStyle = R() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,8,30,.07)';
+    g.fillRect(R()*paper.width, R()*paper.height, 1+R()*3, 1+R()*3);
+  }
+  g.setTransform(S,0,0,S,8.5*S,6.5*S);
+  g.strokeStyle = '#dcecff'; g.lineWidth = .025;
+  g.strokeRect(-8,-6,16,12); g.lineWidth = .01; g.strokeRect(-8.15,-6.15,16.3,12.3);
+  for (const [x,z,w,h] of solid) {
+    g.save(); g.beginPath(); g.rect(x,z,w,h); g.clip();
+    g.fillStyle = 'rgba(190,220,255,.28)'; g.fill(); g.beginPath();
+    for (let k = -h; k < w; k += .09) { g.moveTo(x+k, z+h); g.lineTo(x+k+h, z); }
+    g.stroke(); g.restore();
+  }
+  const text = (t, x, z, size = .2, turn = 0) => {
+    g.save(); g.translate(x,z); g.rotate(turn); g.scale(.01,.01);
+    g.font = `${size > .24 ? 700 : 300} ${size*100}px "Bricolage Grotesque", sans-serif`;
+    g.fillStyle = '#eef6ff'; g.textAlign = 'center'; g.fillText(t,0,0); g.restore();
+  };
+  for (const [t,a,x,z] of [['Office','61 m²',-4.5,-1.8],['Meeting','61 m²',-1.5,-1.8],['Studio','51 m²',1.25,-1.8],['Core','71 m²',3.3,-1.8],['Gallery','81 m²',-4,1.6],['Lobby','81 m²',0,1.6],['Workshop','81 m²',4,1.6]]) { text(t,x,z,.26); text(a,x,z+.27,.17); }
+  text('Corridor',0,.07);
+  [['7500',-4.5],['7500',-1.5],['6250',1.25],['8750',4.25]].forEach(([t,x]) => text(t,x,-4.83));
+  [['8125',-2.4],['3750',0],['8125',2.4]].forEach(([t,z]) => text(t,-6.85,z,.2,-Math.PI/2));
+  const bubble = (t,x,z) => { g.beginPath(); g.arc(x,z,.22,0,7); g.stroke(); text(t,x,z+.08,.22); };
+  g.setLineDash([.25,.07,.04,.07]);
+  [-6,-3,0,2.5,6].forEach((x,i) => { g.beginPath(); g.moveTo(x,-5.25); g.lineTo(x,4.4); g.stroke(); bubble('ABCDE'[i],x,-5.47); });
+  [-4,-.75,.75,4].forEach((z,i) => { g.beginPath(); g.moveTo(-7.25,z); g.lineTo(6.4,z); g.stroke(); bubble(i+1,-7.5,z); });
+  g.setLineDash([]);
+  g.strokeRect(3.4,4.65,4.6,1.35); g.strokeRect(3.4,5.3,4.6,0);
+  text('ZELINTIR',5.7,5.13,.42); text('Ground floor plan, 30 × 20 m',5.7,5.58,.21); text('Scale 1:100, dimensions in mm',5.7,5.88,.17);
+  sheetTex.needsUpdate = true;
+}
+draw(); document.fonts.ready.then(draw);
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(17,13), new THREE.MeshBasicMaterial({ map: sheetTex, transparent: true, depthWrite: false }));
+sheet.rotation.x = -Math.PI/2; sheet.position.y = -.02; sheet.renderOrder = -1; scene.add(sheet);
+
+/* The finished building, revealed floor by floor by a rising clip plane */
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const clip = new THREE.Plane(new THREE.Vector3(0,-1,0), 0);
+const mat3 = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, clippingPlanes: [clip], clipShadows: true, ...o });
+const env = document.createElement('canvas'); env.width = 256; env.height = 128;
+const eg = env.getContext('2d'), grad = eg.createLinearGradient(0,0,0,128);
+[[0,'#163a78'],[.42,'#9fc0ea'],[.5,'#ffd9ae'],[.55,'#27324a'],[1,'#10151f']].forEach(c => grad.addColorStop(...c));
+eg.fillStyle = grad; eg.fillRect(0,0,256,128);
+const envMap = new THREE.CanvasTexture(env); envMap.mapping = THREE.EquirectangularReflectionMapping;
+const concrete = mat3(0xd9d6cf), stone = mat3(0x8f8e8b), metal = mat3(0x252b33, { roughness: .45, metalness: .5 });
+const glass = mat3(0x6f93b8, { roughness: .06, metalness: .85, envMap });
+const lit = mat3(0x8a7a62, { roughness: .15, metalness: .4, envMap, emissive: 0xffb45e, emissiveIntensity: .55 });
+const leaf = mat3(0x3f5a43, { flatShading: true });
+const building = new THREE.Group(); scene.add(building);
+const cube = new THREE.BoxGeometry(1,1,1);
+function box(x0, x1, y0, y1, z0, z1, m) {
+  const b = new THREE.Mesh(cube, m);
+  b.scale.set(x1-x0, y1-y0, z1-z0); b.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
+  b.castShadow = b.receiveShadow = true; building.add(b);
+}
+// u runs along the face, v is depth measured outward from the wall line
+function face(alongX, at, half, centres, f) {
+  const out = Math.sign(at), y = f*H;
+  const put = (u0,u1,y0,y1,v0,v1,m) => {
+    const a = at + out*v0, b = at + out*v1, lo = Math.min(a,b), hi = Math.max(a,b);
+    alongX ? box(u0,u1,y0,y1,lo,hi,m) : box(lo,hi,y0,y1,u0,u1,m);
+  };
+  const door = alongX && at > 0 && f === 0;
+  const holes = centres.map(c => [c-.75, c+.75, .24]);
+  if (door) holes.splice(2, 0, [-.45, .45, 0]);
+  let u = -half;
+  for (const [a,b,sill] of holes) {
+    put(u,a,y,y+H,-.08,.08,concrete);
+    if (sill) { put(a,b,y,y+sill,-.08,.08,concrete); put(a-.04,b+.04,y+sill-.03,y+sill,.08,.14,stone); }
+    put(a,b,y+.96,y+H,-.08,.08,concrete);
+    put(a,b,y+sill,y+.96,-.05,-.03, R() < .3 ? lit : glass);
+    for (let i = 0; i <= 3; i++) { const m = a + (b-a)*i/3; put(m-.018,m+.018,y+sill,y+.96,-.04,.01,metal); }
+    put(a,b,y+.93,y+.96,-.04,.01,metal); put(a,b,y+sill,y+sill+.03,-.04,.01,metal);
+    u = b;
+  }
+  put(u,half,y,y+H,-.08,.08,concrete);
+  if (door) put(-1.1,1.1,.98,1.06,0,.8,metal);
+}
+for (let f = 0; f < FLOORS; f++) {
+  for (const at of [-4,4]) face(true, at, 6.08, [-4.5,-1.5,1.25,4.25], f);
+  for (const at of [-6,6]) face(false, at, 3.92, [-2.4,2.4], f);
+  box(-6.16,6.16,(f+1)*H-.07,(f+1)*H+.04,-4.16,4.16,stone);
+}
+const top = FLOORS*H;
+for (const z of [-4,4]) box(-6.1,6.1,top,top+.3,z-.07,z+.07,concrete);
+for (const x of [-6,6]) box(x-.07,x+.07,top,top+.3,-4,4,concrete);
+box(2.7,5.8,top,top+.85,-3.8,-1.1,concrete); box(2.6,5.9,top+.85,top+.93,-3.9,-1,metal);
+for (let i = 0; i < 4; i++) box(-3.4+i*1.1,-2.7+i*1.1,top+.04,top+.3,.6,1.7,metal);
+box(-7,7,-.12,0,-5,5.4,stone); box(-.9,.9,-.12,-.04,5.4,6.2,concrete);
+for (const [x,z] of [[-6.6,4.8],[-4.9,5],[5.2,4.9],[6.6,3.2],[-6.6,-3.6]]) {
+  box(x-.04,x+.04,0,.5,z-.04,z+.04,metal);
+  const t = new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1), leaf);
+  t.position.set(x,.8,z); t.scale.y = 1.2; t.castShadow = true; building.add(t);
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.ShadowMaterial({ opacity: .45 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -.13; ground.receiveShadow = true; scene.add(ground);
+const sun = new THREE.DirectionalLight(0xffdfb8, 1.2); sun.position.set(-7,11,10); sun.castShadow = true;
+sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sun.shadow.bias = -.0005;
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+scene.add(sun, new THREE.HemisphereLight(0xa8c8ff, 0x1b2338, .75));
+
 /* Timeline: [progress, orbit, height, distance, lookX, lookY] */
 const keys = [[0,0,3.5,13,0,0],[.25,.9,1.4,8,0,0],[.52,-.85,-.8,10,0,0],[.7,0,0,10.5,0,0],[.8,.75,.4,8,.6,.9],[1,-.28,0,12.5,0,-.7]];
+const look = new THREE.Vector3();
 function frame(p) {
   let i = 0; while (i < keys.length-2 && p > keys[i+1][0]) i++;
   const a = keys[i], b = keys[i+1], t = smooth(clamp((p-a[0])/(b[0]-a[0])));
   const [, o, h, d, x, y] = a.map((v, j) => v + (b[j]-v)*t);
   const dist = d * Math.max(1, .8 / camera.aspect);
   camera.position.set(Math.sin(o)*dist, h, Math.cos(o)*dist);
-  camera.lookAt(x, y, 0);
+  camera.lookAt(look.set(x, y, 0));
   uni.uFocus.value = camera.position.length();
+}
+// Continues from whatever pose frame() left: front view, then overhead, then elevated
+function architecture(e) {
+  const off = camera.position.clone().sub(look);
+  let r = off.length(), el = Math.asin(off.y / r), az = Math.atan2(off.x, off.z);
+  const tall = camera.aspect < .8, tan = Math.tan(camera.fov * Math.PI / 360);
+  // portrait screens turn the plan so its long side runs vertically
+  const w = tall ? 12.6 : 17, h = tall ? 17 : 12.6;
+  const fit = Math.max(h/2/tan, w/2/(tan*camera.aspect));
+  const up = ramp(e, .02, .36), rise = ramp(e, .58, .94), solidify = ramp(e, .95, 1.35);
+  const mix = THREE.MathUtils.lerp;
+  az = mix(mix(az, tall ? Math.PI/2 : 0, up), tall ? 1.05 : .66, rise) + ramp(e, .9, 1.4) * .3;
+  el = mix(mix(mix(el, Math.PI/2 - .002, up), .6, rise), .36, solidify);
+  r = mix(mix(r, fit, up), fit * (tall ? .9 : .98), rise);
+  look.multiplyScalar(1 - up).setY(look.y + rise * 1.4);
+  camera.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)).multiplyScalar(r).add(look);
+  camera.lookAt(look);
+  uni.uFocus.value = r;
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -179,15 +443,30 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-let p = target(), last = performance.now();
+const black = new THREE.Color(0x000000), blue = new THREE.Color(0x08285c), sky = new THREE.Color();
+let u = target(), last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  p += (target() - p) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+  u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
   if (!reduced) uni.uT.value += dt;
-  uni.uP.value = p;
+  const p = Math.min(1, u), e = Math.max(0, u - 1);
+  uni.uP.value = p; uni.uE.value = e;
   // reduced motion: hold one camera angle, formed state follows scroll only
   frame(reduced ? .7 : p);
-  ui(p);
+  if (e > 0) architecture(e);
+  renderer.setClearColor(sky.copy(black).lerp(blue, ramp(e, .06, .38)));
+  lineUni.uDraw.value = ramp(e, .24, .5);
+  lineUni.uRise.value = clamp((e - .6) / .32);
+  drawing.visible = e > .24;
+  cloud.visible = e < .53;
+  sheet.material.opacity = ramp(e, .32, .56) * (1 - ramp(e, .66, .98));
+  sheet.visible = sheet.material.opacity > 0;
+  const build = clamp((e - .96) / .38);
+  building.visible = ground.visible = build > 0;
+  clip.constant = -.13 + smooth(build) * 5;
+  ground.material.opacity = .45 * build;
+  lineUni.uBuild.value = smooth(build);
+  ui(p, e);
   renderer.render(scene, camera);
 });
 })();
