@@ -813,3 +813,105 @@ The first two concept studies were renamed to descriptive project titles: **A Sl
 ### Browser QA refinement — 23 December 2026
 
 The browser suite now checks both the default motion setting and reduced-motion preference. It validates all four built routes at five viewport widths (320, 390, 768, 1024 and 1440px), including horizontal overflow, accessible link names, layout shift, mobile-menu focus entry/loop/exit, and reduced-motion behaviour. Links inside a closed `aria-hidden` mobile menu are correctly excluded from the visible accessibility-tree check; those same links are checked for accessible names when the menu is open.
+
+
+---
+
+## 16. Additional architecture-sector study — MVASPACE, Errafii Zakaria and ARCHIMUS
+
+**Reference review:** 24 December 2026  
+**Scope:** Transferable portfolio, project-presentation and studio-presence patterns from three Moroccan architecture practices reviewed during prospect research. This section supplements the broader creative references above; it does not change Zelintir's industry-independent positioning.
+
+These observations are a practical design study, not a complete usability, analytics or source-code audit. Where a detail came from directory research or a limited page review, it is labelled accordingly and must not be presented as a verified defect or performance result.
+
+### 16.1 MVASPACE — an organised, explorable project archive
+
+**Reference:** https://mvaspace.com/  
+**Project index:** https://mvaspace.com/projects.html  
+**Example project:** https://mvaspace.com/villa-tanizaki.html
+
+The useful pattern is the combination of a browsable project archive and project pages with meaningful context. The reviewed site presents projects across disciplines and includes project-specific details such as location, year, materials and design narrative.
+
+**Adopt for Zelintir-built websites:**
+- **Useful portfolio filters:** allow visitors to narrow work by meaningful categories (for example, residential, hospitality, interiors, commercial or landscape), but only where the client has enough projects to make filtering useful.
+- **Structured project metadata:** establish a consistent field set—project type, location, year, status, area where relevant, scope and collaborators.
+- **Context-rich project pages:** explain the brief, design response, material choices and important decisions, rather than relying on images alone.
+- **A coherent archive-to-detail journey:** project cards should lead to substantial, well-structured detail pages, with clear routes back to related work.
+
+**Do not adopt blindly:** filters on a tiny portfolio add friction; metadata must be supplied or verified by the client; never invent project facts to fill a template.
+
+### 16.2 Errafii Zakaria — portfolio breadth with deliberate editorial presentation
+
+**Reference:** https://www.errafiiarchi.com/  
+**Projects:** https://www.errafiiarchi.com/projets  
+**Example project:** https://www.errafiiarchi.com/architecture-design-villa-des-ambassadeurs
+
+The practice demonstrates the value of presenting a substantial body of work across different project types. A project gallery can communicate scale and range quickly, but the presentation must remain curated. In the reviewed Villa des Ambassadeurs page, some image filenames surfaced as raw or generic labels; this is a specific editorial detail to improve in our own work, not a claim that the entire website is poor.
+
+**Adopt for Zelintir-built websites:**
+- **Editorial gallery sequencing:** arrange images to tell a visual story—overall context, spatial sequence, key rooms, material details and final moments—instead of displaying an arbitrary image dump.
+- **Descriptive image content:** use human-readable captions or accessible descriptions where they add context; keep filenames and CMS asset names organised for maintainability.
+- **Consistent gallery behaviour:** establish predictable image ratios, full-size viewing, keyboard-accessible controls, captions and mobile gestures where appropriate.
+- **Portfolio depth without clutter:** make larger archives easy to browse, while giving selected projects a richer presentation.
+
+**Do not adopt blindly:** a large archive is not automatically persuasive. Prioritise the strongest work, remove repetitive or weak images, optimise media, and ensure galleries remain fast and accessible.
+
+### 16.3 ARCHIMUS — the value of an owned studio presence
+
+**Research references:** directory profiles at  
+https://aloaji.ma/en/m3allem/cabinet-d-architecture-archimus-architecte-interieur-casablanca-2f320e/  
+https://lechantier.ma/pros/profil/cabinet-d-architecture-archimus
+
+The research available for ARCHIMUS was primarily directory-based; an official owned website was not identified in that review. This is therefore a market opportunity pattern, not a conclusion about the studio's design quality, project quality or business needs.
+
+**Adopt for Zelintir-built websites:**
+- **A clear owned identity:** make the studio's name, location, discipline, approach and contact details easy to understand without relying on third-party directory profiles.
+- **A first-party portfolio:** give the studio control over how projects are selected, explained and updated.
+- **Direct enquiry paths:** make email, telephone and project enquiries obvious, reliable and easy to use on mobile.
+- **Trust-building essentials:** include the real team or principal, services, project evidence, locations served and relevant professional information—only where supplied and approved.
+
+**Do not adopt blindly:** do not assume every directory-listed business lacks a website or wants a redesign. Verify the current digital presence, portfolio material, decision-maker and commercial need before proposing work.
+
+### 16.4 The combined Zelintir architecture-site standard
+
+When building for an architecture or interior-design practice, use this as the default feature set and tailor it to the size and maturity of its portfolio:
+
+1. **Discover:** a curated project index with filters only when the volume and taxonomy justify them.
+2. **Understand:** project pages with verified facts, brief, concept, design response, materials and collaborators.
+3. **Experience:** carefully sequenced, responsive image galleries with accessible controls and optimised assets.
+4. **Trust:** a credible studio profile, real people and roles, clear capabilities and authentic project evidence.
+5. **Enquire:** direct, mobile-friendly contact routes and a concise project enquiry path.
+
+**Priority order:** project-detail quality first; image selection and sequencing second; clear studio/contact information third; filtering fourth. A small, well-curated portfolio with excellent project pages is better than a complex filter system over weak or incomplete content.
+
+### 16.5 Reusable architecture project-page content model
+
+Where relevant and available, collect these fields before design and implementation:
+
+- Project title and project type
+- Location (city/country)
+- Year and current status (completed, in progress, concept, competition, etc.)
+- Client/developer, only with permission
+- Area and duration, where meaningful and verified
+- Studio's exact scope and role
+- Brief, constraints and design intent
+- Spatial organisation and key design decisions
+- Materials, construction or sustainability details, where documented
+- Collaborators and their roles
+- Curated image sequence, captions and image credits
+- Related projects and a relevant enquiry route
+
+Missing information should be omitted or labelled as unavailable; it must never be fabricated. Concept and competition work must be clearly distinguished from built projects.
+
+### 16.6 Implementation decision filter
+
+Before adding any of these features to a client website, ask:
+
+- Does the client have enough projects for filtering to help?
+- Can the client supply reliable project facts and image rights?
+- Does each gallery image add information or atmosphere?
+- Can a visitor understand the studio and its work without reading every page?
+- Is the contact route obvious and tested on a phone?
+- Does the feature remain fast, keyboard-accessible and usable with reduced motion?
+
+These patterns are architecture-specific applications of the existing Zelintir principles—clarity, conviction and craft. They do not justify narrowing Zelintir's overall market positioning to architecture.
