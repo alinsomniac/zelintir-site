@@ -156,6 +156,7 @@ function mountPreloader() {
     });
   };
 
+  gsap.set(loader.querySelector('.studio-preloader__caption'), { autoAlpha: 0, y: 12 });
   const timeline = gsap.timeline({ onComplete: dismiss });
   timeline
     .to(stroke, { strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' }, 0)
@@ -430,7 +431,7 @@ function mountIndexOdometers() {
       column.append(strip);
       display.append(column);
 
-      const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight) || 14;
+      const lineHeight = Number.parseFloat(getComputedStyle(element).fontSize) || 10;
       gsap.fromTo(strip, { y: -lineHeight * 9 }, {
         y: -lineHeight * Number(digit),
         duration: 1.35,
