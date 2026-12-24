@@ -521,3 +521,130 @@ a:focus-visible .motion-char::after {
 @media (prefers-reduced-motion: reduce) {
   .top-progressive-blur { display: none; }
 }
+
+
+/* The work sequence is reserved in the original grid before motion code executes.
+   Keeping the DOM and its dimensions in place prevents a late pin-spacer layout shift. */
+@media (min-width: 1100px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .project-grid--sequence {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    height: 210vh;
+    margin-top: 54px;
+    isolation: isolate;
+    perspective: 1800px;
+    transform-style: preserve-3d;
+  }
+
+  .project-grid--sequence > .project {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 5vh;
+    align-self: start;
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 0 clamp(34px, 7vw, 110px);
+    height: 90vh;
+    min-height: 610px;
+    max-height: 900px;
+    margin: 0;
+    padding: 42px 0 35px;
+    background: var(--paper);
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: clip-path, transform;
+  }
+
+  .project-grid--sequence > .project:first-child { z-index: 1; }
+  .project-grid--sequence > .project:nth-child(2) { z-index: 2; }
+
+  .project-grid--sequence .project-art {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: min(72vh, 680px);
+    min-height: 420px;
+    aspect-ratio: auto;
+    transform-style: preserve-3d;
+  }
+
+  .project-grid--sequence .project-info {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-self: end;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 0 20px;
+  }
+
+  .project-grid--sequence .project-info h3 {
+    max-width: 580px;
+    font-size: clamp(34px, 4.4vw, 66px);
+    line-height: .96;
+  }
+
+  .project-grid--sequence .project-description {
+    max-width: 390px;
+    font-size: 13px;
+  }
+
+  .project-grid--sequence .project-number {
+    align-self: flex-start;
+    margin-top: 9px;
+  }
+
+  .project-grid--sequence .case-link {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .project-grid--sequence .project-stack__hud {
+    position: sticky;
+    z-index: 10;
+    top: 5vh;
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: start;
+    width: min(34%, 340px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-top: 0;
+    color: var(--muted);
+    font: 9px var(--mono);
+    letter-spacing: .08em;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1099px), (max-height: 699px), (prefers-reduced-motion: reduce) {
+  .project-grid--sequence {
+    height: auto;
+  }
+  .project-grid--sequence > .project {
+    position: relative;
+    inset: auto;
+    grid-area: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .project-grid--sequence .project-art {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.08;
+  }
+  .project-grid--sequence .project-stack__hud { display: none; }
+}
+
