@@ -398,7 +398,7 @@ function mountTextRolls() {
       [...node.textContent].forEach((character, index) => {
         const letter = document.createElement('span');
         letter.className = 'motion-char';
-        letter.dataset.char = character === ' ' ? '\\u00a0' : character;
+        letter.dataset.char = character === ' ' ? String.fromCharCode(160) : character;
         letter.style.setProperty('--char-index', String(Math.min(index, 20)));
         letter.setAttribute('aria-hidden', 'true');
         const base = document.createElement('span');
