@@ -322,6 +322,9 @@ a:focus-visible .motion-char::after {
   transform: translateX(-50%);
 }
 .orb-scene-switcher button {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
   appearance: none;
   border: 0;
   border-radius: 999px;
