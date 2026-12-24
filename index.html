@@ -109,6 +109,56 @@ html{overflow-x:hidden;overflow-x:clip}
 }
 @media(max-width:700px){.cs-text dl{grid-template-columns:1fr}.cs-swatches{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){#case{transition:opacity .2s;clip-path:none}#case .cs-shot img{transform:none;transition:none}}
+
+/* Case study depth */
+#case-line{position:absolute;z-index:3;top:0;left:0;right:0;height:2px;background:var(--lime);transform-origin:left;transform:scaleX(0)}
+#case .cs-hero{position:relative;height:100%;min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 3vw 16px;overflow:hidden;perspective:1400px}
+.ambient{position:absolute;inset:-8%;opacity:.42;pointer-events:none}
+#case .ambient img{width:100%;height:100%;object-fit:cover;filter:blur(46px) saturate(1.3)}
+.stage{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.art{--r:1.2731;position:relative;width:min(92vw,calc((100vh - 140px) * var(--r)));min-width:260px;aspect-ratio:var(--r);overflow:hidden;box-shadow:0 50px 120px #000c,0 0 0 1px #ffffff22;transform:scale(1.08);transition:transform 1.6s cubic-bezier(.16,1,.3,1);container-type:inline-size}
+.art.only-tall{--r:.6667;display:none}
+#case .art img{position:absolute;inset:0;width:100%;height:100%}
+#case .art .word{position:absolute;left:0;right:0;top:17%;margin:0;text-align:center;font-weight:700;font-size:16.5vw;font-size:16.5cqw;line-height:1;letter-spacing:-.045em;color:#0b1726;transform:translate3d(var(--wx,0px),var(--wy,0px),0)}
+#case .art.only-tall .word{top:37.5%}
+.word span{display:block;transform:translateY(55%);opacity:0;transition:transform 1.5s .45s cubic-bezier(.16,1,.3,1),opacity 1s .45s}
+#case.open .art{transform:none}
+#case.open .word span{transform:none;opacity:1}
+.cs-title{position:relative;text-align:center}
+#case .cs-title p{margin:0;color:#eceee6}
+#case .cs-title .cs-tag{color:#8fb4ff;margin-bottom:4px}
+#case .cs-title .cue{font-size:.8rem;opacity:.6}
+@media(min-aspect-ratio:4/5){.cs-title{display:flex;gap:22px;align-items:baseline;justify-content:center;flex-wrap:wrap}#case .cs-title .cs-tag{margin:0}}
+.walk{height:340%;position:relative;background:radial-gradient(60% 40% at 50% 50%,#14213d,#05070c 80%)}
+.walk-stage{position:sticky;top:0;height:29.42%;overflow:hidden;perspective:1100px}
+#case .step{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:70px 5vw 30px;box-sizing:border-box;will-change:transform,opacity}
+#case .step img{width:auto;height:auto;max-width:100%;max-height:calc(100% - 90px);min-height:0;box-shadow:0 40px 100px #000d}
+#case .step figcaption{text-align:center;font-size:1rem;color:#c3cad8}
+.step b{display:block;font-size:clamp(1.8rem,4vw,3.2rem);font-weight:300;letter-spacing:-.03em;color:#eceee6}
+.lift{opacity:0;transform:perspective(900px) translateY(60px) rotateX(8deg)}
+.lift.in{opacity:1;transform:none;transition:opacity .8s,transform 1s cubic-bezier(.16,1,.3,1)}
+#case .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden;line-height:0}
+#case .zoom img{transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#case .zoom:hover img,#case .zoom:focus-visible img{transform:scale(1.04)}
+#viewer{position:absolute;inset:0;z-index:5;background:#030408f2;display:grid;place-items:center;padding:70px 12px;box-sizing:border-box;touch-action:pan-y pinch-zoom}
+#viewer[hidden]{display:none}
+#case #viewer img{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 160px)}
+#viewer button{position:absolute;width:48px;height:48px;border-radius:48px;border:1px solid #ffffff40;background:#05070ccc;color:#fff;font-size:1.1rem;cursor:pointer}
+#viewer [data-step="-1"]{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#viewer [data-step="1"]{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#viewer [data-close]{right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
+@media(max-aspect-ratio:4/5){
+  .art.only-wide{display:none}
+  .art.only-tall{display:block;width:min(92vw,calc((100vh - 230px) * var(--r)))}
+  .ambient .only-wide{display:none}
+}
+@media(min-aspect-ratio:4/5){.ambient .only-tall{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .art,.stage,.word span{transition:none;transform:none;opacity:1}
+  .walk{height:auto}.walk-stage{position:static;height:auto;perspective:none}
+  #case .step{position:static;padding:30px 5vw}
+  .lift{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -144,17 +194,34 @@ html{overflow-x:hidden;overflow-x:clip}
 <button type="button" id="enter" aria-label="Open the Snøhetta concept case study" hidden></button>
 <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
   <button type="button" id="case-back"><span aria-hidden="true">←</span> Back to the tunnel</button>
+  <i id="case-line" aria-hidden="true"></i>
+  <div id="viewer" hidden>
+    <img alt="">
+    <button type="button" data-step="-1" aria-label="Previous image">←</button>
+    <button type="button" data-step="1" aria-label="Next image">→</button>
+    <button type="button" data-close aria-label="Close image">✕</button>
+  </div>
   <div id="case-scroll" tabindex="-1">
     <header class="cs-hero">
-      <div class="cs-title">
-        <p class="cs-tag">Concept project by Zelintir</p>
-        <h2 id="case-title">Snøhetta</h2>
-        <p>Digital Experience Concept</p>
+      <div class="ambient" aria-hidden="true"><img class="only-wide" data-img="opera" alt=""><img class="only-tall" data-img="slope" alt=""></div>
+      <div class="stage">
+        <div class="art only-wide">
+          <img data-img="opera" width="2000" height="1571" alt="White sloping roofs and a glass hall beside calm water">
+          <p class="word" aria-hidden="true"><span>SNØHETTA</span></p>
+          <img class="cut" data-img="opera" width="2000" height="1571" alt="" style="clip-path:polygon(0.00% 44.56%,9.25% 44.56%,9.30% 49.65%,15.00% 44.37%,15.65% 43.92%,15.65% 38.57%,21.00% 39.59%,24.50% 39.85%,24.65% 37.81%,33.80% 37.87%,33.40% 38.64%,40.30% 35.96%,40.70% 30.36%,53.85% 30.74%,53.85% 33.93%,62.60% 34.50%,62.80% 38.96%,66.50% 38.96%,72.50% 38.19%,82.00% 38.38%,89.00% 41.06%,94.00% 42.78%,100.00% 44.37%,100.00% 100.00%,0.00% 100.00%)">
+        </div>
+        <div class="art only-tall">
+          <img data-img="slope" width="852" height="1278" alt="A tilted concrete volume sliding into the sea beside rocks">
+          <p class="word" aria-hidden="true"><span>SNØHETTA</span></p>
+          <img class="cut" data-img="slope" width="852" height="1278" alt="" style="clip-path:polygon(0.00% 57.20%,18.78% 57.20%,78.87% 40.77%,81.46% 41.39%,85.33% 49.14%,84.74% 49.53%,87.32% 53.36%,100.00% 53.29%,100.00% 100.00%,0.00% 100.00%)">
+        </div>
       </div>
-      <picture class="cs-shot">
-        <img class="only-wide" data-img="opera" width="2000" height="1571" alt="White sloping roofs and a glass hall beside calm water">
-        <img class="only-tall" data-img="slope" width="852" height="1278" alt="A tilted concrete volume sliding into the sea beside rocks">
-      </picture>
+      <div class="cs-title">
+        <h2 id="case-title" class="sr">Snøhetta</h2>
+        <p class="cs-tag">Concept project by Zelintir</p>
+        <p>Digital Experience Concept</p>
+        <p class="cue" aria-hidden="true">Scroll to walk in</p>
+      </div>
     </header>
 
     <section class="cs-text">
@@ -172,6 +239,14 @@ html{overflow-x:hidden;overflow-x:clip}
       <ul class="cs-swatches" aria-label="Concept palette">
         <li style="--c:#f3f4f1">Snow</li><li style="--c:#8fb4cc">Fjord</li><li style="--c:#6c7176">Granite</li><li style="--c:#c99a66">Timber</li>
       </ul>
+    </section>
+
+    <section class="walk" aria-label="A walk through the concept">
+      <div class="walk-stage">
+        <figure class="step"><img data-img="meadow" width="750" height="1000" alt="Curved building with a grass roof below a rock face"><figcaption><b>Arrive</b>The building is first a line in the landscape.</figcaption></figure>
+        <figure class="step"><img data-img="winter" width="818" height="545" alt="Angular glazed volumes above a frozen river"><figcaption><b>Approach</b>Volumes and glass come into focus.</figcaption></figure>
+        <figure class="step"><img data-img="timber" width="900" height="600" alt="Curved timber seating facing a wide window"><figcaption><b>Step inside</b>The view becomes part of the room.</figcaption></figure>
+      </div>
     </section>
 
     <section class="cs-screens">
@@ -228,6 +303,75 @@ const IMG = {
 (() => {
 for (const el of document.querySelectorAll('img[data-img]')) el.src = IMG[el.dataset.img];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Case study: depth that follows scroll and pointer, and an image viewer
+(() => {
+  const root = document.querySelector('#case'), sc = document.querySelector('#case-scroll'), line = document.querySelector('#case-line');
+  const hero = root.querySelector('.cs-hero'), stage = root.querySelector('.stage'), walk = root.querySelector('.walk');
+  const steps = [...root.querySelectorAll('.step')], words = [...root.querySelectorAll('.word')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c = v => Math.min(1, Math.max(0, v));
+  let px = 0, py = 0, queued = false;
+  function paint() {
+    queued = false;
+    const top = sc.scrollTop, h = sc.clientHeight || 1;
+    line.style.transform = `scaleX(${c(top / (sc.scrollHeight - h || 1))})`;
+    if (still) return;
+    const d = c(top / h);          // the name sinks behind the building as you leave the hero
+    stage.style.setProperty('--rx', `${-py * 3}deg`);
+    stage.style.setProperty('--ry', `${px * 4}deg`);
+    for (const w of words) { const a = w.parentNode.offsetHeight; w.style.setProperty('--wx', `${-px * 14}px`); w.style.setProperty('--wy', `${d * a * .24 - py * 8}px`); }
+    stage.style.opacity = 1 - c((d - .55) / .45) * .7;
+    const q = c((top - walk.offsetTop) / (walk.offsetHeight - h || 1)) * (steps.length - 1);
+    steps.forEach((el, i) => {
+      const k = q - i;             // negative: still ahead of us. positive: already walked past
+      el.style.opacity = k < 0 ? c(1 + k * .85) : c(1 - k * 1.5);
+      el.style.transform = `translate3d(${k < 0 ? -k * (i % 2 ? -16 : 16) : 0}%,0,${k * (k < 0 ? 900 : 520)}px)`;
+      el.style.zIndex = 10 - Math.round(Math.abs(k) * 3);
+      el.lastElementChild.style.opacity = c(1 - Math.abs(k) * 2.6);
+    });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  sc.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  hero.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; queue(); });
+  hero.addEventListener('pointerleave', () => { px = py = 0; queue(); });
+  new MutationObserver(() => { if (!root.hidden) queue(); else closeViewer(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+
+  // sections rise into place as they are reached
+  if ('IntersectionObserver' in window && !still) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: sc, threshold: .08 });
+    for (const el of root.querySelectorAll('.cs-text, .cs-screens figure, .cs-end')) { el.classList.add('lift'); io.observe(el); }
+  }
+
+  // tap any picture in the screens or the closing to see it whole
+  const viewer = document.querySelector('#viewer'), big = viewer.querySelector('img');
+  const keys = ['opera', 'slope', 'meadow', 'timber', 'winter'];
+  let index = 0, opener = null, startX = null;
+  function show(i) {
+    index = (i + keys.length) % keys.length;
+    big.src = IMG[keys[index]];
+    big.alt = (root.querySelector(`img[data-img="${keys[index]}"]:not([alt=""])`) || {}).alt || '';
+  }
+  function closeViewer() { if (viewer.hidden) return; viewer.hidden = true; sc.inert = false; opener?.focus({ preventScroll: true }); }
+  for (const img of root.querySelectorAll('.cs-screens img, .cs-end img')) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom';
+    b.setAttribute('aria-label', 'View image full screen');
+    img.replaceWith(b); b.append(img);
+    b.addEventListener('click', () => { opener = b; show(keys.indexOf(img.dataset.img)); viewer.hidden = false; sc.inert = true; viewer.querySelector('[data-close]').focus(); });
+  }
+  viewer.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.step) show(index + +b.dataset.step); else if (b || e.target === viewer) closeViewer();
+  });
+  viewer.addEventListener('pointerdown', e => { startX = e.clientX; });
+  viewer.addEventListener('pointerup', e => { const dx = e.clientX - startX; if (startX !== null && Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1)); startX = null; });
+  addEventListener('keydown', e => {
+    if (viewer.hidden) return;
+    if (e.key === 'Escape') { closeViewer(); e.stopImmediatePropagation(); }
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  }, true);
+})();
 const mobileQuery = matchMedia('(max-width: 800px), (pointer: coarse)');
 const mobile = mobileQuery.matches;
 const lowEnd = mobile && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
@@ -1094,6 +1238,10 @@ const shows = PROJECTS.map((project, i) => {
   show.lamp = part(group, slab, surface({ uCol:{value:new THREE.Color('#dce9ff')} }, 'c=uCol;'));
   show.wash = part(group, unit, spill(.55));
   show.floor = part(group, unit, spill(.3));
+  const metal = c => surface({ uCol:{value:new THREE.Color(c)} }, 'c=uCol;');
+  show.plinth = part(group, slab, metal('#101828'));
+  show.rails = [0,1,2,3].map(() => part(group, slab, metal('#3c4c70')));
+  show.corners = [0,1,2,3,4,5,6,7].map(() => part(group, slab, metal('#cfe0ff')));
   for (const dz of [-1.7, 1.7]) {
     const arch = part(arches, new THREE.TorusGeometry(2.3, .035, 6, lowEnd ? 48 : 96), surface({ uCol:{value:new THREE.Color('#26344f')} }, 'c=uCol*mix(1.4,.5,smoothstep(3.,20.,vD));'));
     arch.position.set(0, AXIS_Y, show.z + dz);
@@ -1137,7 +1285,21 @@ function layoutShow(show) {
   show.group.position.set(show.x, AXIS_Y, show.z); show.group.rotation.y = -show.yaw;
   const lift = (lh + .12) / 2;
   show.image.scale.set(w, h, 1); show.image.position.set(0, lift, .012);
-  show.label.scale.set(w, lh, 1); show.label.position.set(0, lift - h/2 - .06 - lh/2, .012);
+  const ly = lift - h/2 - .06 - lh/2;
+  show.label.scale.set(w, lh, 1); show.label.position.set(0, ly, .17);
+  show.plinth.scale.set(w + .02, lh + .02, .06); show.plinth.position.set(0, ly, .135);
+  // an outer frame set back into the wall
+  const W = w/2 + .24, H = show.total/2 + .2;
+  [[0, H, W*2, .025], [0, -H, W*2, .025], [-W, 0, .025, H*2], [W, 0, .025, H*2]].forEach(([x, y, sx, sy], n) => {
+    show.rails[n].scale.set(sx, sy, .05); show.rails[n].position.set(x, y, -.24);
+  });
+  // viewfinder corners floating in front of the photograph
+  let n = 0;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const x = sx * (w/2 + .025), y = lift + sy * (h/2 + .025);
+    show.corners[n].scale.set(.2, .012, .012); show.corners[n++].position.set(x - sx*.1, y, .14);
+    show.corners[n].scale.set(.012, .2, .012); show.corners[n++].position.set(x, y - sy*.1, .14);
+  }
   show.frame.scale.set(w + .14, show.total + .14, .16); show.frame.position.set(0, 0, -.09);
   show.edge.scale.set(w + .2, show.total + .2, .03); show.edge.position.set(0, 0, -.15);
   show.lamp.scale.set(w * .7, .018, .05); show.lamp.position.set(0, show.total/2 + .12, .12);
@@ -1155,6 +1317,9 @@ const fitDistance = (halfW, halfH) => {
 /* Camera: eases off the flight path to stand in front of each display, then rejoins it.
    g runs 0..1 per project; the timeline itself (j) is held at STOP_J meanwhile. */
 let focus = null, focusW = 0;
+// the display leans toward the pointer and brightens under it
+const tilt = { x: 0, y: 0, tx: 0, ty: 0, hover: 0, over: false };
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tilt.tx = e.clientX / innerWidth * 2 - 1; tilt.ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 function exhibit(g, j) {
   focus = null; focusW = 0;
   const n = shows.length;
@@ -1169,9 +1334,15 @@ function exhibit(g, j) {
     for (const m of [...show.group.children, ...show.arches.children]) m.material.uniforms.uFade.value = fade;
     if (Math.abs(j - STOP_J) > 2e-3) return;
     const gi = g - i, w = ramp(gi, .08, .4) * (1 - ramp(gi, .68, .94));
+    const still = reduced ? 0 : 1;
+    tilt.x += (tilt.tx - tilt.x) * .07; tilt.y += (tilt.ty - tilt.y) * .07; tilt.hover += ((tilt.over ? 1 : 0) - tilt.hover) * .1;
+    show.group.rotation.y = -show.yaw + still * w * tilt.x * .13;
+    show.group.rotation.x = still * w * tilt.y * .08;
+    show.wash.material.uniforms.uK.value = .55 + .45 * tilt.hover;
+    show.floor.material.uniforms.uK.value = .3 + .35 * tilt.hover;
     if (gi >= -.05 && gi < .8) { focus = show; focusW = w; }
     if (w <= 0) return;
-    const from = camera.position.clone(), d = fitDistance(show.w/2 + .12, show.total/2 + .24);
+    const from = camera.position.clone(), d = fitDistance(show.w/2 + .27, show.total/2 + .26);
     camera.position.lerp(front(show, d), w);
     camera.lookAt(new THREE.Vector3(0, AXIS_Y, from.z - 6).lerp(centre(show), w));
   });
@@ -1244,6 +1415,8 @@ function closeCase() {
 }
 const leave = () => { if (history.state && history.state.zelintirCase) history.back(); else closeCase(); };
 enter.addEventListener('click', () => openCase());
+enter.addEventListener('pointerenter', () => { tilt.over = true; });
+enter.addEventListener('pointerleave', () => { tilt.over = false; });
 for (const b of document.querySelectorAll('[data-open-case]')) b.addEventListener('click', () => openCase());
 back.addEventListener('click', leave);
 document.querySelector('.cs-return').addEventListener('click', leave);
