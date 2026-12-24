@@ -18,10 +18,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bar i{display:block;width:1px;height:100%;background:var(--lime);transform-origin:top;transform:scaleY(0)}
 .fallback #gl{display:none}
 .fallback body::after{content:"Z";position:fixed;inset:0;display:grid;place-items:center;font:700 70vmin/1 system-ui;color:var(--lime)}
+
+/* Cinematic brand opening */
+#opening{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#020302;pointer-events:none;animation:opening-exit 1.8s cubic-bezier(.76,0,.24,1) 4.4s forwards}
+.opening-core{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px}
+.opening-mark{margin:0;color:var(--bone);font-size:clamp(2.5rem,8vw,7.4rem);font-weight:700;letter-spacing:.32em;text-indent:.32em;line-height:1;opacity:0;filter:blur(12px);transform:translateY(14px);animation:opening-mark 2.2s cubic-bezier(.16,1,.3,1) .45s forwards}
+.opening-rule{width:0;height:1px;background:var(--lime);box-shadow:0 0 18px #c6ff2e66;animation:opening-rule 1.4s cubic-bezier(.16,1,.3,1) 1.8s forwards}
+.opening-caption{margin:0;color:#a5aa9d;font-size:clamp(.58rem,1vw,.72rem);font-weight:300;letter-spacing:.34em;text-transform:uppercase;opacity:0;transform:translateY(8px);animation:opening-caption 1.2s ease 2.35s forwards}
+.opening-index{position:absolute;bottom:8vh;left:0;right:0;text-align:center;color:#777d70;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:opening-caption 1s ease 3.1s forwards}
+.opening-index::after{content:"";display:block;width:1px;height:30px;margin:14px auto 0;background:linear-gradient(var(--lime),transparent);transform-origin:top;animation:opening-drop 1.5s ease-in-out 3.5s infinite}
+@keyframes opening-mark{to{opacity:1;filter:blur(0);transform:translateY(0);letter-spacing:.22em;text-indent:.22em}}
+@keyframes opening-rule{to{width:min(180px,34vw)}}
+@keyframes opening-caption{to{opacity:1;transform:translateY(0)}}
+@keyframes opening-drop{0%,100%{transform:scaleY(.45);opacity:.35}50%{transform:scaleY(1);opacity:1}}
+@keyframes opening-exit{0%{opacity:1;visibility:visible}75%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#opening{animation:none;opacity:0;visibility:hidden}.opening-mark,.opening-rule,.opening-caption,.opening-index{animation:none;opacity:1;filter:none;transform:none}.opening-rule{width:120px}}
+
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+
+<div id="opening" aria-hidden="true">
+  <div class="opening-core">
+    <p class="opening-mark">ZELINTIR</p>
+    <span class="opening-rule"></span>
+    <p class="opening-caption">Digital experiences, shaped by motion</p>
+  </div>
+  <div class="opening-index">Enter the experience</div>
+</div>
+
 <main>
   <p class="line" data-in="-1" data-out=".14">Scroll into the dark.</p>
   <p class="line" data-in=".22" data-out=".42">Everything starts as noise.</p>
