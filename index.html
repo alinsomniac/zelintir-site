@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zelintir</title>
-<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a 3D letter Z, then into a blue architectural floor plan that rises into a wireframe and becomes a lit, solid building. Scroll back to reverse it.">
+<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a 3D letter Z, then into a blue architectural floor plan that rises into a wireframe and becomes a lit, solid building. Fly through its door and a particle tunnel to the contact form. Scroll back to reverse it.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -11,17 +11,27 @@
 html{scroll-padding-top:env(safe-area-inset-top,0)}
 body{margin:0;background:var(--ink);color:var(--bone);font-family:"Bricolage Grotesque",system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#track{height:1600vh}
+#track{height:2400vh}
+#contact{position:fixed;inset:0;z-index:5;display:grid;align-content:center;padding:32px 6vw;box-sizing:border-box;opacity:0;visibility:hidden;overflow-y:auto}
+#contact h2{margin:0;font-size:clamp(3.4rem,10vw,8rem);line-height:.95;letter-spacing:-.04em}
+#contact p{font-weight:300;font-size:clamp(1.05rem,2vw,1.4rem);margin:16px 0 28px}
+#contact form{display:grid;gap:18px;width:min(560px,100%)}
+#contact label{display:grid;gap:4px;font-weight:300}
+#contact input,#contact textarea{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid #eceee655;border-radius:0;padding:8px 0;resize:vertical}
+#contact :focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+#contact button{justify-self:start;font:700 1rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--lime);color:#000;border:0;padding:14px 28px;cursor:pointer}
+.fallback #contact{position:relative;opacity:1;visibility:visible;min-height:100vh}
 .fallback #track{height:600vh}
 .line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000}
 .line.big{font-weight:700;font-size:clamp(4.2rem,13vw,10rem)}
 #bar{position:fixed;right:20px;top:30vh;width:1px;height:40vh;background:#ffffff26}
 #bar i{display:block;width:1px;height:100%;background:var(--lime);transform-origin:top;transform:scaleY(0)}
 .fallback #gl{display:none}
+.fallback body{background:radial-gradient(120% 90% at 65% 35%,#16245a 0%,#0a1230 40%,#020309 100%) fixed}
 .fallback body::after{content:"Z";position:fixed;inset:0;display:grid;place-items:center;font:700 70vmin/1 system-ui;color:var(--lime)}
 
 /* Cinematic brand opening */
-#opening{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#020302;pointer-events:none;animation:opening-exit 1.8s cubic-bezier(.76,0,.24,1) 4.4s forwards}
+#opening{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 45%,#14183c 0%,#080a1a 45%,#010203 100%);pointer-events:none;animation:opening-exit 1.8s cubic-bezier(.76,0,.24,1) 4.4s forwards}
 .opening-core{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px}
 .opening-mark{margin:0;color:var(--bone);font-size:clamp(2.5rem,8vw,7.4rem);font-weight:700;letter-spacing:.32em;text-indent:.32em;line-height:1;opacity:0;filter:blur(12px);transform:translateY(14px);animation:opening-mark 2.2s cubic-bezier(.16,1,.3,1) .45s forwards}
 .opening-rule{width:0;height:1px;background:var(--lime);box-shadow:0 0 18px #c6ff2e66;animation:opening-rule 1.4s cubic-bezier(.16,1,.3,1) 1.8s forwards}
@@ -56,6 +66,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h1 class="line big" data-in=".82" data-out="2">Zelintir</h1>
   <div id="track"></div>
 </main>
+<section id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact</h2>
+  <p>Tell us what you want to build.</p>
+  <form>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Project<textarea name="message" rows="3" required></textarea></label>
+    <button type="submit">Open email draft</button>
+  </form>
+</section>
 <div id="bar" aria-hidden="true"><i></i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -63,7 +83,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
 const lines = [...document.querySelectorAll('.line')], fill = document.querySelector('#bar i');
-const track = document.querySelector('#track');
+const track = document.querySelector('#track'), contact = document.querySelector('#contact');
+const CONTACT_EMAIL = 'hello@zelintir.example'; // replace with the real address
+contact.querySelector('form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Project from ' + f.get('name'))}&body=${encodeURIComponent(f.get('message') + '\n\n' + f.get('name') + '\n' + f.get('email'))}`;
+});
 const clamp = v => Math.min(1, Math.max(0, v));
 const smooth = v => v * v * (3 - 2 * v);
 const ramp = (v, a, b) => smooth(clamp((v - a) / (b - a)));
@@ -71,13 +97,14 @@ const ramp = (v, a, b) => smooth(clamp((v - a) / (b - a)));
 const target = () => {
   const max = document.documentElement.scrollHeight - innerHeight || 1;
   if (document.documentElement.classList.contains('fallback')) return clamp(scrollY / max);
-  const base = track.offsetHeight * 6 / 16 - innerHeight || 1;
-  return scrollY <= base ? clamp(scrollY / base) : 1 + 1.4 * clamp((scrollY - base) / (max - base || 1));
+  const base = track.offsetHeight * 6 / 24 - innerHeight || 1;
+  const built = base + track.offsetHeight * 10 / 24;
+  return scrollY <= base ? clamp(scrollY / base) : scrollY <= built ? 1 + 1.4 * clamp((scrollY - base) / (built - base || 1)) : 2.4 + clamp((scrollY - built) / (max - built || 1));
 };
 
 /* UI */
-function ui(p, e = 0) {
-  fill.style.transform = `scaleY(${document.documentElement.classList.contains('fallback') ? p : (p + e) / 2.4})`;
+function ui(p, e = 0, j = 0) {
+  fill.style.transform = `scaleY(${document.documentElement.classList.contains('fallback') ? p : (p + e + j) / 3.4})`;
   for (const l of lines) {
     let a = clamp((p - l.dataset.in) / .05) * clamp((l.dataset.out - p) / .05);
     a *= 1 - clamp(e / .07);
@@ -169,12 +196,12 @@ for (let z = -12; z <= 12; z++) seg(-16,z,16,z,CYAN,z%4 ? .05 : .11,{ det: 2 });
 
 const lineGeo = new THREE.BufferGeometry();
 [['position',P,3],['aCol',C,3],['aA',A,1],['aMeta',M,2]].forEach(([n,a,s]) => lineGeo.setAttribute(n, new THREE.Float32BufferAttribute(a, s)));
-const lineUni = { uDraw:{value:0}, uRise:{value:0}, uBuild:{value:0} };
+const lineUni = { uDraw:{value:0}, uRise:{value:0}, uBuild:{value:0}, uGone:{value:0} };
 const drawing = new THREE.LineSegments(lineGeo, new THREE.ShaderMaterial({
   uniforms: lineUni, transparent: true, depthWrite: false,
   vertexShader: `
 attribute vec3 aCol; attribute float aA; attribute vec2 aMeta;
-uniform float uDraw,uRise,uBuild;
+uniform float uDraw,uRise,uBuild,uGone;
 varying vec3 vC; varying float vA;
 float ease(float k){
   float r=clamp((uRise-k*.16)/.68,0.,1.);
@@ -191,6 +218,7 @@ void main(){
   if(aMeta.x>.5) vA*=smoothstep(0.,.12,r);
   if(aMeta.y>.5) vA*=1.-uRise*(aMeta.y>1.5?.4:.65);
   vA*=1.-uBuild*(aMeta.y>.5?1.:.8);
+  vA*=1.-uGone;
   vC=aCol;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`,
@@ -239,14 +267,23 @@ for (let i = N-1; i > 0; i--) {
   const j = Math.floor(R()*(i+1)), a = i*3, b = j*3;
   for (let c = 0; c < 3; c++) [onPlan[a+c], onPlan[b+c]] = [onPlan[b+c], onPlan[a+c]];
 }
+const tunnel = new Float32Array(N*3), level = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  const ring = R() < .6;
+  const a = ring ? R()*Math.PI*2 : Math.floor(R()*16)/16*Math.PI*2 + (R()-.5)*.015;
+  const z = ring ? 4 - Math.floor(R()*38)*1.8 + (R()-.5)*.05 : 4 - R()*68;
+  const r = 1.65 + R()*.08 + (R() < .08 ? R()*2.2 : 0);
+  tunnel.set([Math.cos(a)*r, Math.sin(a)*r, z], i*3);
+  level[i] = Math.floor(R()*(FLOORS+1))*H;
+}
 const geo = new THREE.BufferGeometry();
-[['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2],['aPlan',onPlan,3]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
-const uni = { uP:{value:0}, uE:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
+[['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2],['aPlan',onPlan,3],['aTun',tunnel,3],['aLevel',level,1]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
+const uni = { uP:{value:0}, uE:{value:0}, uJ:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
 const mat = new THREE.ShaderMaterial({
   uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
-attribute vec3 aDst, aNor, aPlan; attribute vec2 aInfo;
-uniform float uP,uE,uT,uPx,uFocus,uMotion;
+attribute vec3 aDst, aNor, aPlan, aTun; attribute vec2 aInfo; attribute float aLevel;
+uniform float uP,uE,uJ,uT,uPx,uFocus,uMotion;
 varying vec3 vC; varying float vA;
 void main(){
   float s=aInfo.x;
@@ -271,6 +308,16 @@ void main(){
   float lift=sin(m*3.14159);
   p+=turb*lift*.45*uMotion;
   p.y+=lift*s*1.2;
+  // third journey: particles leave the building edges and wrap the flight path
+  float w=smoothstep(.3+s*.06,.48+s*.06,uJ), leave=smoothstep(.78,1.,uJ);
+  if(uJ>.2){
+    float tw=aTun.z*.035+uJ*1.6*uMotion;
+    vec3 ring=aTun;
+    ring.xy=mat2(cos(tw),sin(tw),-sin(tw),cos(tw))*ring.xy*(1.+leave*2.5);
+    ring.y+=.52;
+    p=mix(aPlan+vec3(0.,aLevel,0.),ring,w);
+    p+=turb*sin(w*3.14159)*.3*uMotion;
+  }
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
   float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.)*(1.-m);
@@ -283,7 +330,7 @@ void main(){
   vC=mix(mix(bone*.55,lime,aInfo.y),form,t);
   vC=mix(vC,mix(vec3(.75,.85,.95),vec3(.36,.86,1.),aInfo.y),m);
   vA=min(1.,(1.15-blur*.85)*(1.+t*.2))*smoothstep(.3,2.,-mv.z);
-  vA*=mix(1.,.55,m)*(1.-smoothstep(.34,.52,uE));
+  vA*=mix(1.,.55,m)*mix(1.-smoothstep(.34,.52,uE),1.-leave*.85,smoothstep(.27,.4,uJ));
 }`,
   fragmentShader: `
 varying vec3 vC; varying float vA;
@@ -294,6 +341,127 @@ void main(){
 }`
 });
 const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; scene.add(cloud);
+
+/* Depth, layer 1: nebula sky, horizon haze and vignette, locked to the camera's view direction */
+const bgUni = {
+  uInvProj:{ value: camera.projectionMatrixInverse }, uCam:{ value: camera.matrixWorld },
+  uBase:{ value: new THREE.Color() }, uA:{ value: new THREE.Color() }, uB:{ value: new THREE.Color() }, uGlow:{ value: new THREE.Color() },
+  uT: uni.uT, uScroll:{ value: 0 }, uHorizon:{ value: 0 }, uCalm:{ value: 0 }
+};
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.ShaderMaterial({
+  uniforms: bgUni, depthTest: false, depthWrite: false,
+  defines: { OCTAVES: mobile ? 3 : 5 },
+  vertexShader: `
+uniform mat4 uInvProj,uCam;
+varying vec3 vDir; varying vec2 vUv;
+void main(){
+  vec4 v=uInvProj*vec4(position.xy,1.,1.);
+  vDir=mat3(uCam)*(v.xyz/v.w);
+  vUv=position.xy;
+  gl_Position=vec4(position.xy,0.,1.);
+}`,
+  fragmentShader: `
+uniform vec3 uBase,uA,uB,uGlow;
+uniform float uT,uScroll,uHorizon,uCalm;
+varying vec3 vDir; varying vec2 vUv;
+float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){
+  vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float fbm(vec3 p){
+  float v=0., a=.5;
+  for(int i=0;i<OCTAVES;i++){ v+=a*noise(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; }
+  return v;
+}
+void main(){
+  vec3 d=normalize(vDir);
+  vec3 drift=vec3(uT*.012, uScroll*.35, -uScroll*.2);
+  float far=fbm(d*2.1+drift);
+  float near=fbm(d*3.8+far*1.6-drift*1.8);
+  // darker overhead and underfoot, open in the middle distance
+  vec3 c=uBase*(.55+.65*(1.-abs(d.y)));
+  c=mix(c,uA,smoothstep(.34,.78,far)*.85);
+  c+=uB*pow(smoothstep(.42,.82,near),1.6)*.8;
+  // dust lanes cut in front of the colour
+  c*=1.-.5*smoothstep(.45,.75,fbm(d*5.5-drift+near));
+  // pool of light behind the subject
+  float r=length((vUv-vec2(.08,.12))*vec2(1.,1.25));
+  c+=uGlow*exp(-r*r*2.6)*.38;
+  // horizon and ground for the building shot
+  float band=exp(-abs(d.y+.02)*11.);
+  c+=uGlow*band*uHorizon*.55;
+  c=mix(c,uBase*.3,smoothstep(0.,-.45,d.y)*uHorizon*.8);
+  // vignette, plus extra dimming so the contact form stays readable
+  c*=1.-.62*smoothstep(.35,1.55,length(vUv));
+  c*=1.-.35*uCalm;
+  c+=(hash(vec3(gl_FragCoord.xy,1.))-.5)/160.;
+  gl_FragColor=vec4(c,1.);
+}`
+}));
+backdrop.frustumCulled = false; backdrop.renderOrder = -10; scene.add(backdrop);
+
+/* Depth, layer 2: motes at real distances, so near ones slide past far ones */
+const MOTES = mobile ? 1100 : 2600;
+const motePos = new Float32Array(MOTES*3), moteSeed = new Float32Array(MOTES);
+for (let i = 0; i < MOTES; i++) {
+  motePos.set([(R()-.5)*90, (R()-.5)*55, 30 - R()*120], i*3);
+  moteSeed[i] = R();
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+moteGeo.setAttribute('aSeed', new THREE.BufferAttribute(moteSeed, 1));
+const moteUni = { uT: uni.uT, uPx: uni.uPx, uA: bgUni.uA, uB: bgUni.uB, uFade:{ value: 1 } };
+const motes = new THREE.Points(moteGeo, new THREE.ShaderMaterial({
+  uniforms: moteUni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `
+attribute float aSeed;
+uniform float uT,uPx,uFade; uniform vec3 uA,uB;
+varying vec3 vC; varying float vA; varying float vSoft;
+void main(){
+  vec3 p=position;
+  p.x+=sin(uT*.11+aSeed*40.)*.5; p.y+=cos(uT*.09+aSeed*70.)*.5;
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  float z=max(.1,-mv.z);
+  gl_Position=projectionMatrix*mv;
+  // close motes are big soft bokeh, distant ones are small sharp points
+  float close=1.-smoothstep(5.,18.,z);
+  float big=step(.93,aSeed);
+  gl_PointSize=clamp(uPx*(1.+big*2.+aSeed)*(26./z)*(1.+close*2.5),1.,70.*uPx);
+  vSoft=close;
+  vec3 hue=mix(uA,uB,fract(aSeed*7.31));
+  vC=mix(hue*2.2+.12,vec3(.85,.9,1.),step(.82,fract(aSeed*3.7))*.7);
+  float haze=1.-smoothstep(25.,95.,z);
+  vA=(.12+.55*haze)*smoothstep(1.,4.,z)*mix(1.,.28,close)*uFade;
+}`,
+  fragmentShader: `
+varying vec3 vC; varying float vA; varying float vSoft;
+void main(){
+  float d=length(gl_PointCoord-.5);
+  if(d>.5) discard;
+  gl_FragColor=vec4(vC,vA*smoothstep(.5,mix(.1,0.,vSoft),d));
+}`
+}));
+motes.frustumCulled = false; scene.add(motes);
+
+/* Hue journey: [scroll position, base, cloud, accent, glow] */
+const moods = [
+  [0,   '#07051a','#2c1672','#064a60','#2b358c'],
+  [.5,  '#050a18','#0c4f68','#40207a','#245a78'],
+  [1,   '#06100f','#0b4a44','#3b1c66','#4c6e24'],
+  [1.38,'#082457','#12509f','#087088','#2f78cc'],
+  [1.9, '#081842','#1b449a','#4a2890','#4a78c0'],
+  [2.4, '#0b1233','#2b3b8e','#8a2e6e','#ff9452'],
+  [2.9, '#07041a','#44187e','#055a74','#2f7696'],
+  [3.4, '#04050c','#1b1248','#063844','#153044']
+].map(([at, ...c]) => [at, c.map(h => new THREE.Color(h))]);
+const moodUni = [bgUni.uBase, bgUni.uA, bgUni.uB, bgUni.uGlow];
+function mood(u) {
+  let i = 0; while (i < moods.length-2 && u > moods[i+1][0]) i++;
+  const [a, from] = moods[i], [b, to] = moods[i+1], t = smooth(clamp((u-a)/(b-a)));
+  moodUni.forEach((m, k) => m.value.copy(from[k]).lerp(to[k], t));
+}
 
 /* The drawing sheet: paper, hatched walls, lettering and title block */
 const S = mobile ? 90 : 130;
@@ -355,6 +523,7 @@ const lit = mat3(0x8a7a62, { roughness: .15, metalness: .4, envMap, emissive: 0x
 const leaf = mat3(0x3f5a43, { flatShading: true });
 const building = new THREE.Group(); scene.add(building);
 const cube = new THREE.BoxGeometry(1,1,1);
+const doors = [];
 function box(x0, x1, y0, y1, z0, z1, m) {
   const b = new THREE.Mesh(cube, m);
   b.scale.set(x1-x0, y1-y0, z1-z0); b.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
@@ -375,6 +544,15 @@ function face(alongX, at, half, centres, f) {
     put(u,a,y,y+H,-.08,.08,concrete);
     if (sill) { put(a,b,y,y+sill,-.08,.08,concrete); put(a-.04,b+.04,y+sill-.03,y+sill,.08,.14,stone); }
     put(a,b,y+.96,y+H,-.08,.08,concrete);
+    if (!sill) {
+      for (const side of [-1,1]) {
+        const hinge = new THREE.Group(); hinge.position.set(side*.45, 0, at);
+        const pane = new THREE.Mesh(cube, glass); pane.scale.set(.44,.95,.03); pane.position.set(-side*.22,.48,0);
+        const handle = new THREE.Mesh(cube, metal); handle.scale.set(.02,.3,.08); handle.position.set(-side*.38,.45,0);
+        hinge.add(pane, handle); building.add(hinge); doors.push([hinge, side]);
+      }
+      u = b; continue;
+    }
     put(a,b,y+sill,y+.96,-.05,-.03, R() < .3 ? lit : glass);
     for (let i = 0; i <= 3; i++) { const m = a + (b-a)*i/3; put(m-.018,m+.018,y+sill,y+.96,-.04,.01,metal); }
     put(a,b,y+.93,y+.96,-.04,.01,metal); put(a,b,y+sill,y+sill+.03,-.04,.01,metal);
@@ -436,6 +614,23 @@ function architecture(e) {
   camera.lookAt(look);
   uni.uFocus.value = r;
 }
+// Drone flight from the last architecture pose: bank in, line up, pass the door, fly on
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function flight(j) {
+  const door = v3(0, .52, 5.2), pos = camera.position, aim = look.clone();
+  if (j < .42) {
+    const k = j / .42, t = k*k*(2 - k);
+    const path = new THREE.CubicBezierCurve3(pos.clone(), v3(pos.x*.55, pos.y*.45, pos.z + 3), v3(0, .52, 11), door);
+    path.getPoint(t, pos);
+    aim.lerp(v3(pos.x, pos.y, pos.z - 6), smooth(t));
+  } else {
+    // starts at the speed the approach ended with, then settles
+    const k = (j - .42) / .58, m = 3 * 5.8 / .42 * .58, far = 57;
+    pos.copy(door).z -= m*(k*k*k - 2*k*k + k) + far*(3*k*k - 2*k*k*k);
+    aim.set(0, .52, pos.z - 6);
+  }
+  camera.lookAt(aim);
+}
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -443,30 +638,45 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-const black = new THREE.Color(0x000000), blue = new THREE.Color(0x08285c), sky = new THREE.Color();
 let u = target(), last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
   if (!reduced) uni.uT.value += dt;
-  const p = Math.min(1, u), e = Math.max(0, u - 1);
+  const p = Math.min(1, u), e = clamp((u - 1) / 1.4) * 1.4, j = clamp(u - 2.4);
   uni.uP.value = p; uni.uE.value = e;
   // reduced motion: hold one camera angle, formed state follows scroll only
   frame(reduced ? .7 : p);
   if (e > 0) architecture(e);
-  renderer.setClearColor(sky.copy(black).lerp(blue, ramp(e, .06, .38)));
+  if (j > 0) flight(j);
+  uni.uJ.value = j;
+  mood(u);
+  bgUni.uScroll.value = u;
+  bgUni.uHorizon.value = ramp(e, .8, 1.2) * (1 - ramp(j, .3, .55));
+  bgUni.uCalm.value = ramp(j, .8, .98);
+  // motes step back while the drawing is read
+  moteUni.uFade.value = 1 - .75 * ramp(e, .15, .45) * (1 - ramp(e, .6, 1));
   lineUni.uDraw.value = ramp(e, .24, .5);
   lineUni.uRise.value = clamp((e - .6) / .32);
-  drawing.visible = e > .24;
-  cloud.visible = e < .53;
+  drawing.visible = e > .24 && j < .56;
+  cloud.visible = e < .53 || j > .27;
   sheet.material.opacity = ramp(e, .32, .56) * (1 - ramp(e, .66, .98));
   sheet.visible = sheet.material.opacity > 0;
   const build = clamp((e - .96) / .38);
-  building.visible = ground.visible = build > 0;
+  const gone = ramp(j, .45, .54);
+  building.visible = ground.visible = build > 0 && gone < 1;
+  for (const m of [concrete, stone, metal, glass, lit, leaf]) { m.transparent = gone > 0; m.opacity = 1 - gone; }
+  for (const [hinge, side] of doors) hinge.rotation.y = -side * 1.65 * ramp(j, .2, .37);
+  lineUni.uGone.value = ramp(j, .34, .52);
   clip.constant = -.13 + smooth(build) * 5;
-  ground.material.opacity = .45 * build;
+  ground.material.opacity = .45 * build * (1 - gone);
   lineUni.uBuild.value = smooth(build);
-  ui(p, e);
+  ui(p, e, j);
+  const arrive = ramp(j, .83, .98);
+  contact.style.opacity = arrive;
+  contact.style.visibility = arrive > 0 ? 'visible' : 'hidden';
+  contact.style.pointerEvents = arrive > .6 ? 'auto' : 'none';
+  contact.style.transform = reduced ? 'none' : `scale(${.92 + .08 * arrive})`;
   renderer.render(scene, camera);
 });
 })();
