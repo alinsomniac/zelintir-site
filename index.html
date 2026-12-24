@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zelintir</title>
-<meta name="claude:search" content="Zelintir signature experience. Scroll to turn a cloud of particles into a 3D letter Z, then into a blue architectural floor plan that rises into a wireframe and becomes a lit, solid building. Fly through its door and a particle tunnel to the contact form. Scroll back to reverse it.">
+<meta name="claude:search" content="Zelintir signature experience. Scroll to feed streams of idea particles into the Zelintir machine, which assembles them into a 3D letter Z, then into a blue architectural floor plan that rises into a wireframe and becomes a lit, solid building. Fly through its door and a particle tunnel to the contact form. Scroll back to reverse it.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #contact button{justify-self:start;font:700 1rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--lime);color:#000;border:0;padding:14px 28px;cursor:pointer}
 .fallback #contact{position:relative;opacity:1;visibility:visible;min-height:100vh}
 .fallback #track{height:600vh}
-.line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000}
+.line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000,0 0 12px #000,0 1px 3px #000}
+.line span{display:block;margin-top:.9rem;max-width:30ch;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:300;line-height:1.4;letter-spacing:0;color:#c9d6f2}
 .line.big{font-weight:700;font-size:clamp(4.2rem,13vw,10rem)}
 #bar{position:fixed;right:20px;top:30vh;width:1px;height:40vh;background:#ffffff26}
 #bar i{display:block;width:1px;height:100%;background:var(--lime);transform-origin:top;transform:scaleY(0)}
@@ -30,45 +31,50 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .fallback body{background:radial-gradient(120% 90% at 65% 35%,#16245a 0%,#0a1230 40%,#020309 100%) fixed}
 .fallback body::after{content:"Z";position:fixed;inset:0;display:grid;place-items:center;font:700 70vmin/1 system-ui;color:var(--lime)}
 
-/* Cinematic brand opening */
-#opening{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 45%,#14183c 0%,#080a1a 45%,#010203 100%);pointer-events:none;animation:opening-exit 1.8s cubic-bezier(.76,0,.24,1) 4.4s forwards}
-.opening-core{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px}
-.opening-mark{margin:0;color:var(--bone);font-size:clamp(2.5rem,8vw,7.4rem);font-weight:700;letter-spacing:.32em;text-indent:.32em;line-height:1;opacity:0;filter:blur(12px);transform:translateY(14px);animation:opening-mark 2.2s cubic-bezier(.16,1,.3,1) .45s forwards}
-.opening-rule{width:0;height:1px;background:var(--lime);box-shadow:0 0 18px #c6ff2e66;animation:opening-rule 1.4s cubic-bezier(.16,1,.3,1) 1.8s forwards}
-.opening-caption{margin:0;color:#a5aa9d;font-size:clamp(.58rem,1vw,.72rem);font-weight:300;letter-spacing:.34em;text-transform:uppercase;opacity:0;transform:translateY(8px);animation:opening-caption 1.2s ease 2.35s forwards}
-.opening-index{position:absolute;bottom:8vh;left:0;right:0;text-align:center;color:#777d70;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:opening-caption 1s ease 3.1s forwards}
-.opening-index::after{content:"";display:block;width:1px;height:30px;margin:14px auto 0;background:linear-gradient(var(--lime),transparent);transform-origin:top;animation:opening-drop 1.5s ease-in-out 3.5s infinite}
-@keyframes opening-mark{to{opacity:1;filter:blur(0);transform:translateY(0);letter-spacing:.22em;text-indent:.22em}}
-@keyframes opening-rule{to{width:min(180px,34vw)}}
-@keyframes opening-caption{to{opacity:1;transform:translateY(0)}}
-@keyframes opening-drop{0%,100%{transform:scaleY(.45);opacity:.35}50%{transform:scaleY(1);opacity:1}}
-@keyframes opening-exit{0%{opacity:1;visibility:visible}75%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#opening{animation:none;opacity:0;visibility:hidden}.opening-mark,.opening-rule,.opening-caption,.opening-index{animation:none;opacity:1;filter:none;transform:none}.opening-rule{width:120px}}
+/* Opening: the scene fades up from black; the name itself is built into the machine */
+#gl{height:100vh;height:100lvh;animation:wake 1.6s ease both}
+@keyframes wake{from{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* Phones and touch screens */
+html{overflow-x:hidden;overflow-x:clip}
+#contact{align-content:safe center;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));padding-top:calc(32px + env(safe-area-inset-top,0px))}
+#contact input,#contact textarea{font-size:max(16px,1em);min-height:44px;min-width:0;width:100%;box-sizing:border-box}
+#contact button{min-height:48px}
+@media(max-width:800px),(pointer:coarse){
+  #track{height:2320vh}
+  #bar{right:10px}
+  .line{font-size:clamp(1.9rem,8.4vw,3.2rem);right:6vw}
+  .line.big{font-size:clamp(4rem,19vw,8rem)}
+}
+@media(min-width:801px){.line:not(.big){font-size:clamp(2rem,3.4vw,3.4rem);max-width:22ch}}
+@media(max-width:800px){.line:not(.big){font-size:clamp(1.6rem,7vw,2.6rem);max-width:16ch}}
+.line span{max-width:44ch}
+@media(max-height:500px){.line{font-size:1.7rem}.line.big{font-size:4rem}}
+@media(prefers-reduced-motion:reduce){#gl{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 
-<div id="opening" aria-hidden="true">
-  <div class="opening-core">
-    <p class="opening-mark">ZELINTIR</p>
-    <span class="opening-rule"></span>
-    <p class="opening-caption">Digital experiences, shaped by motion</p>
-  </div>
-  <div class="opening-index">Enter the experience</div>
-</div>
+<p class="sr">Zelintir is a creative engine: raw ideas, shown as particles of light, enter the machine, are organised, and come out as the letter Z.</p>
 
 <main>
-  <p class="line" data-in="-1" data-out=".14">Scroll into the dark.</p>
-  <p class="line" data-in=".22" data-out=".42">Everything starts as noise.</p>
-  <p class="line" data-in=".48" data-out=".66">Pressure gives it an edge.</p>
-  <h1 class="line big" data-in=".82" data-out="2">Zelintir</h1>
+  <!-- The story: data-in / data-out are points on the scroll timeline (0 to 3.4) -->
+  <p class="line" data-in="-1" data-out=".14">Every idea starts in the dark.<span>Scroll to follow one.</span></p>
+  <p class="line" data-in=".2" data-out=".41">At first, it is only noise.<span>Loose thoughts. Half a sketch. A what if.</span></p>
+  <p class="line" data-in=".46" data-out=".68">Then we give it structure.<span>Sorted, shaped and put in order.</span></p>
+  <h1 class="line big" data-in=".82" data-out="1.09">Zelintir<span>Raw ideas in. Something real out.</span></h1>
+  <p class="line" data-in="1.36" data-out="1.64">First, we draw it.<span>Every room and line, before anything is built.</span></p>
+  <p class="line" data-in="1.72" data-out="1.98">Then it stands up.<span>The plan becomes a shape you can walk around.</span></p>
+  <p class="line" data-in="2.08" data-out="2.42">Until it is real.<span>Solid, lit and ready to use.</span></p>
+  <p class="line" data-in="2.47" data-out="2.72">Step inside.</p>
+  <p class="line" data-in="2.86" data-out="3.18">The next idea could be yours.</p>
   <div id="track"></div>
 </main>
 <section id="contact" aria-labelledby="contact-title">
   <h2 id="contact-title">Contact</h2>
-  <p>Tell us what you want to build.</p>
+  <p>Bring us the raw idea. Tell us what you want to build.</p>
   <form>
     <label>Name<input name="name" autocomplete="name" required></label>
     <label>Email<input name="email" type="email" autocomplete="email" required></label>
@@ -81,7 +87,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>
 (() => {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
+const mobileQuery = matchMedia('(max-width: 800px), (pointer: coarse)');
+const mobile = mobileQuery.matches;
+const lowEnd = mobile && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
 const lines = [...document.querySelectorAll('.line')], fill = document.querySelector('#bar i');
 const track = document.querySelector('#track'), contact = document.querySelector('#contact');
 const CONTACT_EMAIL = 'hello@zelintir.example'; // replace with the real address
@@ -97,17 +105,20 @@ const ramp = (v, a, b) => smooth(clamp((v - a) / (b - a)));
 const target = () => {
   const max = document.documentElement.scrollHeight - innerHeight || 1;
   if (document.documentElement.classList.contains('fallback')) return clamp(scrollY / max);
-  const base = track.offsetHeight * 6 / 24 - innerHeight || 1;
-  const built = base + track.offsetHeight * 10 / 24;
+  // Measured in track units, not innerHeight, so a collapsing mobile address bar never shifts the timeline.
+  // Phones get a slightly shorter opening (4.2 screens instead of 5); later stages keep their length.
+  const phone = mobileQuery.matches, unit = track.offsetHeight / (phone ? 23.2 : 24);
+  const base = unit * (phone ? 4.2 : 5) || 1;
+  const built = base + unit * 10;
   return scrollY <= base ? clamp(scrollY / base) : scrollY <= built ? 1 + 1.4 * clamp((scrollY - base) / (built - base || 1)) : 2.4 + clamp((scrollY - built) / (max - built || 1));
 };
 
 /* UI */
 function ui(p, e = 0, j = 0) {
   fill.style.transform = `scaleY(${document.documentElement.classList.contains('fallback') ? p : (p + e + j) / 3.4})`;
+  const at = p + e + j;   // one position across the whole story
   for (const l of lines) {
-    let a = clamp((p - l.dataset.in) / .05) * clamp((l.dataset.out - p) / .05);
-    a *= 1 - clamp(e / .07);
+    const a = clamp((at - l.dataset.in) / .05) * clamp((l.dataset.out - at) / .05);
     l.style.opacity = a;
     l.style.transform = reduced ? 'none' : `translateY(${(1 - a) * 24}px)`;
   }
@@ -122,7 +133,7 @@ catch (e) {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
-const N = mobile ? 18000 : 55000;
+const N = lowEnd ? 13000 : mobile ? 18000 : 55000;
 
 /* Architecture: every line is a segment on the ground plane (x, z) */
 const WHITE = [.92,.96,1], CYAN = [.36,.86,1];
@@ -252,9 +263,8 @@ for (let i = 0, j = 0, run = lengths[0]; i < N; i++) {
   else if (k < .45) { const e = edge(); p = [e.x, e.y, (R()*2-1)*D]; n = [e.nx, e.ny, 0]; }
   else { let x, y; do { x = R()*4-2; y = R()*4.8-2.4; } while (!inside(x, y)); p = [x, y, R() < .65 ? D : -D]; n = [0, 0, Math.sign(p[2])]; }
   dst.set(p, i*3); nor.set(n, i*3);
-  // source: two loose spiral arms
-  const r = 1.5 + Math.pow(R(), .6) * 11, a = r*.55 + (i%2)*Math.PI + (R()-.5)*1.8;
-  src.set([Math.cos(a)*r, (R()-.5)*(9 - r*.4) , Math.sin(a)*r], i*3);
+  // source: which of the seven idea streams this particle travels in, plus two random numbers
+  src.set([i % 7, R(), R()], i*3);
   info.set([R(), k < .22 && R() < .3 || R() < .025 ? 1 : 0], i*2);
   // plan: even spread by line length
   const at = (i + .5) / N * planTotal;
@@ -278,32 +288,75 @@ for (let i = 0; i < N; i++) {
 }
 const geo = new THREE.BufferGeometry();
 [['position',src,3],['aDst',dst,3],['aNor',nor,3],['aInfo',info,2],['aPlan',onPlan,3],['aTun',tunnel,3],['aLevel',level,1]].forEach(([n,a,s]) => geo.setAttribute(n, new THREE.BufferAttribute(a, s)));
-const uni = { uP:{value:0}, uE:{value:0}, uJ:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
+const uni = { uM:{value:new THREE.Matrix4()}, uTall:{value:0}, uSize:{value:1}, uP:{value:0}, uE:{value:0}, uJ:{value:0}, uT:{value:0}, uPx:{value:1}, uFocus:{value:10}, uMotion:{value:reduced?0:1} };
 const mat = new THREE.ShaderMaterial({
   uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
 attribute vec3 aDst, aNor, aPlan, aTun; attribute vec2 aInfo; attribute float aLevel;
-uniform float uP,uE,uJ,uT,uPx,uFocus,uMotion;
+uniform mat4 uM;
+uniform float uP,uE,uJ,uT,uPx,uFocus,uMotion,uSize,uTall;
 varying vec3 vC; varying float vA;
+vec3 world(vec3 v){ return (uM*vec4(v,1.)).xyz; }
 void main(){
-  float s=aInfo.x;
-  // assembly sweeps from the top of the letter downward
+  float s=aInfo.x, stream=position.x, r1=position.y, r2=position.z;
+  // assembly sweeps from the top of the letter downward; every particle has landed by uP = .76
   float delay=(2.4-aDst.y)/4.8*.6+s*.4;
-  float t=clamp((uP-.14-delay*.34)/.32,0.,1.);
-  t=t*t*t*(t*(t*6.-15.)+10.);
-  // second journey: the letter lays itself down into the floor plan
-  float m=clamp((uE-.02-(clamp((aPlan.x+7.)/14.,0.,1.)*.6+s*.4)*.16)/.22,0.,1.);
-  m=m*m*m*(m*(m*6.-15.)+10.);
-  float ang=uP*2.4+uT*.025*uMotion;
-  vec3 a=position;
-  a.xz=mat2(cos(ang),sin(ang),-sin(ang),cos(ang))*a.xz;
-  vec3 p=mix(a,aDst,t);
+  float land=.56+delay*.2;
+  float h=uP-(land-.44);            // time since this idea entered the intake
+  vec3 jit=fract(vec3(s*17.31+r2,s*31.7+r1,r2*13.1+s*5.3))-.5;
+  vec3 p, openC; float openA, t=0.;
+  vec3 cool=mix(vec3(.3,.48,.95),vec3(.85,.92,1.),step(.74,r2));
+  if(h<0.){
+    // 1. raw ideas: seven streams flow in from the distance and are drawn into the intake
+    float flow=fract(r1+uT*.045*uMotion);
+    float pull=smoothstep(-.14,0.,h);
+    float k=mix(flow*.9,1.,pull);
+    float a=stream*.8976+.4;
+    float far=mix(-13.,-9.5,uTall), wide=mix(5.6,2.7,uTall);
+    vec3 from=vec3(far-1.5*sin(stream*2.3),cos(a)*wide,sin(a)*4.-4.);
+    vec3 bend=vec3(mix(-8.,-6.6,uTall),cos(a+1.3)*mix(2.6,1.7,uTall),sin(a+1.3)*2.);
+    float rim=r2*6.2832, rr=.2+.75*sqrt(r1);
+    vec3 mouth=vec3(-4.3,cos(rim)*rr,sin(rim)*rr);
+    vec3 l=mix(mix(from,bend,k),mix(bend,mouth,k),k);
+    l+=jit*mix(.85,.04,k)*(.4+jit.x*jit.x*3.)*(1.-pull*.7);
+    p=world(l);
+    openC=cool; openA=mix(smoothstep(0.,.14,flow)*(1.-smoothstep(.88,1.,flow)),1.,pull)*.7;
+  } else if(h<.3){
+    // 2. inside the engine: vortex, then six ordered strands, then a lattice that already reads as a Z
+    float x=mix(-4.3,4.1,h/.3);
+    float a0=r2*6.2832+x*1.7+uT*.6*uMotion, rad=.2+.75*sqrt(r1);
+    vec2 vortex=vec2(cos(a0),sin(a0))*rad+jit.yz*.3;
+    float a1=floor(r2*6.)*1.0472+x*1.9+uT*.5*uMotion;
+    vec2 strand=vec2(cos(a1),sin(a1))*(.68+(r1-.5)*.07);
+    float order=smoothstep(-2.7,-1.,x);
+    vec2 yz=mix(vortex,strand,order)*(1.-.8*smoothstep(3.3,4.1,x));
+    float lattice=smoothstep(.5,1.5,x)*(1.-smoothstep(3.1,3.9,x));
+    vec3 l=mix(vec3(x,yz),vec3(2.2+(x-2.2)*.06,0.,0.),lattice);
+    // every idea takes a place on a small blueprint of the letter: top bar, diagonal, bottom bar
+    float part=fract(s*7.7+r2*3.1)*3.;
+    vec2 g=part<1.?vec2(r1*1.3-.65,.72):part<2.?vec2(.65,.72)-r1*vec2(1.3,1.44):vec2(r1*1.3-.65,-.72);
+    g+=(floor(jit.xy*3.)+.5)*vec2(.05,.06);
+    p=world(l)+vec3(g,jit.z*.06)*lattice;
+    openC=mix(cool,mix(vec3(.22,.52,1.),vec3(.8,.92,1.),r1*r1),smoothstep(-3.8,-1.5,x));
+    openC=mix(openC,vec3(.85,.93,1.),lattice);
+    openA=mix(mix(.7,.5,order),mix(.7,.45,uTall),lattice);
+  } else {
+    // 3. out of the aperture and into place in the giant Z
+    t=clamp((h-.3)/.14,0.,1.);
+    t=t*t*t*(t*(t*6.-15.)+10.);
+    vec3 c0=world(vec3(4.1,0.,0.)), c1=world(vec3(5.4,0.,0.))+vec3(0.,0.,2.6);
+    vec3 c2=aDst+vec3(jit.x*.7,jit.y*.5,2.3);
+    float n=1.-t;
+    p=c0*n*n*n+c1*3.*n*n*t+c2*3.*n*t*t+aDst*t*t*t;
+    openC=vec3(.6,.8,1.); openA=.6;
+  }
   float arc=sin(t*3.14159);
   vec3 q=p*1.3+s*6.28;
   vec3 turb=vec3(sin(q.y+uT*.6),sin(q.z+uT*.5),sin(q.x+uT*.7));
-  p+=turb*(arc*.9+(1.-t)*.25+t*.012*(1.-m))*mix(.4,1.,uMotion);
-  float sw=arc*(1.2+s);
-  p.xz=mat2(cos(sw),sin(sw),-sin(sw),cos(sw))*p.xz;
+  // second journey: the letter lays itself down into the floor plan
+  float m=clamp((uE-.02-(clamp((aPlan.x+7.)/14.,0.,1.)*.6+s*.4)*.16)/.22,0.,1.);
+  m=m*m*m*(m*(m*6.-15.)+10.);
+  p+=turb*(arc*.1*uMotion+t*.012*(1.-m)*mix(.4,1.,uMotion));
   p=mix(p,aPlan,m);
   float lift=sin(m*3.14159);
   p+=turb*lift*.45*uMotion;
@@ -320,16 +373,16 @@ void main(){
   }
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
-  float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.)*(1.-m);
-  gl_PointSize=uPx*(1.9+s*1.6+blur*4.)*(9./max(1.,-mv.z))*mix(1.,1.15,m);
+  float blur=clamp(abs(-mv.z-uFocus)/7.,0.,1.)*(1.-m)*t*t;
+  gl_PointSize=uPx*(1.9+s*1.6+blur*4.)*(9./max(1.,-mv.z))*mix(1.,1.15,m)*mix(uSize,1.,t);
   // light travels around the form as you scroll
   float l=uP*5.-1.6;
   float lit=max(dot(normalize(aNor),normalize(vec3(sin(l),.55,cos(l)))),0.);
   vec3 bone=vec3(.86,.89,.82), lime=vec3(.776,1.,.18);
   vec3 form=mix(bone*(.28+1.15*pow(lit,1.6)),lime,aInfo.y);
-  vC=mix(mix(bone*.55,lime,aInfo.y),form,t);
+  vC=mix(openC,form,smoothstep(.25,1.,t));
   vC=mix(vC,mix(vec3(.75,.85,.95),vec3(.36,.86,1.),aInfo.y),m);
-  vA=min(1.,(1.15-blur*.85)*(1.+t*.2))*smoothstep(.3,2.,-mv.z);
+  vA=min(1.,(1.15-blur*.85)*(1.+t*.2))*smoothstep(.3,2.,-mv.z)*mix(openA,1.,t);
   vA*=mix(1.,.55,m)*mix(1.-smoothstep(.34,.52,uE),1.-leave*.85,smoothstep(.27,.4,uJ));
 }`,
   fragmentShader: `
@@ -342,6 +395,196 @@ void main(){
 });
 const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; scene.add(cloud);
 
+/* The Zelintir machine. Local axis is x: intake at -4.3, three processing chambers, aperture at +4.1.
+   Landscape screens show it side-on; portrait screens stand it upright with the intake on top. */
+const MZ = -2.6;                                   // it works just behind the place where the Z is assembled
+const rig = new THREE.Group(), sign = new THREE.Group(); scene.add(rig, sign);
+const mech = { uLight:{value:0}, uGone:{value:0}, uAxis:{value:new THREE.Vector3(1,0,0)}, uMid:{value:new THREE.Vector3(0,0,MZ)}, uT:uni.uT };
+const SEG = lowEnd ? 32 : mobile ? 48 : 80;
+
+const dissolve = `
+uniform float uLight,uGone,uT; uniform vec3 uAxis,uMid;
+varying vec3 vW,vN;
+// the machine is taken apart from intake to aperture, leaving a thin blue cut line
+float cutline(){
+  float along=dot(vW-uMid,uAxis)/11.+.5;
+  float grain=fract(sin(dot(floor(vW*14.),vec3(12.9,78.2,37.7)))*43758.5);
+  float d=along+grain*.012-(uGone*1.4-.2);
+  if(d<0.) discard;
+  return (1.-smoothstep(0.,.025,d))*step(.001,uGone);
+}`;
+const machineVS = `
+varying vec3 vW,vN; varying vec2 vUv;
+void main(){
+  vUv=uv;
+  vec4 w=modelMatrix*vec4(position,1.);
+  vW=w.xyz; vN=mat3(modelMatrix)*normal;
+  gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+// brushed metal under a studio key light, a blue fill and one long soft-box reflection
+const metalMat = (color, emit = 0) => new THREE.ShaderMaterial({
+  uniforms: { ...mech, uCol:{value:new THREE.Color(color)}, uEmit:{value:emit} }, side: THREE.DoubleSide,
+  vertexShader: machineVS,
+  fragmentShader: dissolve + `
+uniform vec3 uCol; uniform float uEmit;
+void main(){
+  float edge=cutline();
+  vec3 V=normalize(cameraPosition-vW), N=normalize(vN);
+  if(dot(N,V)<0.) N=-N;
+  vec3 K=normalize(vec3(-.45,.75,.5)), F=normalize(vec3(.85,-.15,.25));
+  float key=max(dot(N,K),0.), fill=max(dot(N,F),0.);
+  float spec=pow(max(dot(N,normalize(K+V)),0.),40.);
+  vec3 R=reflect(-V,N);
+  float box=pow(max(0.,1.-abs(R.y-.42)*2.6),3.);
+  float rim=pow(1.-max(dot(N,V),0.),3.);
+  vec3 c=uCol*(.16+key*.85)+uCol*vec3(.2,.45,1.)*fill*.9;
+  c+=vec3(.82,.88,1.)*(spec*.55+box*.22)+vec3(.18,.38,.95)*rim*.55;
+  c*=uLight;
+  c=mix(c,uCol*(.85+.15*sin(uT*2.))*(.25+.75*uLight),uEmit);
+  c+=vec3(.35,.65,1.)*edge;
+  gl_FragColor=vec4(c,1.);
+}`
+});
+const glassMat = new THREE.ShaderMaterial({
+  uniforms: mech, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: machineVS,
+  fragmentShader: dissolve + `
+void main(){
+  float edge=cutline();
+  vec3 V=normalize(cameraPosition-vW), N=normalize(vN);
+  float f=pow(1.-abs(dot(N,V)),2.5);
+  float streak=pow(max(0.,1.-abs(reflect(-V,N).y-.5)*5.),2.);
+  vec3 c=vec3(.3,.55,1.)*(f*.42+.025)+vec3(.8,.88,1.)*streak*.16;
+  gl_FragColor=vec4(c*uLight+vec3(.3,.6,1.)*edge*.4,1.);
+}`
+});
+const steel = metalMat(0x5d6675), dark = metalMat(0x232a36), silver = metalMat(0xaab4c4);
+const glow = metalMat(0x6fb4ff, 1);
+
+// Each moving or static assembly is merged into one draw call
+function merged(parts, material, parent) {
+  const pos = [], nor = [], uvs = [];
+  for (const part of parts) {
+    const g = part.index ? part.toNonIndexed() : part;
+    pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uvs.push(...g.attributes.uv.array);
+  }
+  const g = new THREE.BufferGeometry();
+  [['position',pos,3],['normal',nor,3],['uv',uvs,2]].forEach(([n,a,s]) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)));
+  const mesh = new THREE.Mesh(g, material); mesh.frustumCulled = false; parent.add(mesh); return mesh;
+}
+const ringAt = (x, r, tube) => new THREE.TorusGeometry(r, tube, 8, SEG).rotateY(Math.PI/2).translate(x, 0, 0);
+const tubeAt = (x, r, len) => new THREE.CylinderGeometry(r, r, len, SEG, 1, true).rotateZ(Math.PI/2).translate(x, 0, 0);
+const block = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const around = (n, make) => Array.from({ length: n }, (_, i) => make(i).rotateX(i / n * Math.PI * 2));
+const spinners = [];   // [mesh, speed]
+const spin = (parts, material, speed) => spinners.push([merged(parts, material, rig), speed]);
+const fixed = { steel: [], dark: [], silver: [], glow: [], glass: [] };
+
+// Intake: a collecting crown with an iris of precision vanes
+fixed.steel.push(ringAt(-4.3, 2.05, .13), ringAt(-3.95, 1.55, .09));
+fixed.silver.push(ringAt(-4.42, 1.86, .028), ringAt(-4.3, 2.24, .022));
+fixed.glow.push(ringAt(-4.36, 1.2, .022));
+spin(around(20, () => block(.07, .72, .2, -4.3, 1.6, 0).rotateY(0)), dark, .12);
+spin(around(72, i => block(.03, i % 6 ? .08 : .17, .02, -4.44, 2.15, 0)), silver, -.05);
+fixed.dark.push(...around(4, () => block(.6, .09, .14, -4.05, 1.85, 0).rotateY(0)));
+
+// Three chambers: collect, organise, compose
+[-2.2, 0, 2.2].forEach((x, c) => {
+  const r = 1.34 - c * .07;
+  fixed.glass.push(tubeAt(x, r, 1.5));
+  for (const side of [-1, 1]) {
+    const at = x + side * .8;
+    fixed.steel.push(tubeAt(at, r + .12, .17), ringAt(at - .085, r + .12, .035), ringAt(at + .085, r + .12, .035));
+    fixed.dark.push(...around(12, () => block(.22, .09, .13, at, r + .17, 0)));
+  }
+  fixed.glow.push(ringAt(x - .66, r - .04, .016), ringAt(x + .66, r - .04, .016));
+  const n = 24 + c * 12;
+  spin([ringAt(x, r + .2, .028), ...around(n, () => block(.05, .12, .045, x, r + .24, 0))], c === 1 ? silver : steel, (c % 2 ? -.3 : .22));
+});
+// Couplings between chambers
+for (const x of [-3.35, -1.1, 1.1, 3.3]) fixed.silver.push(ringAt(x - .09, .98, .022), ringAt(x, 1.06, .045), ringAt(x + .09, .98, .022));
+
+// Aperture: stepped nozzle where the composed idea leaves
+[[3.45, 1.02, .09], [3.7, .84, .07], [3.93, .68, .055]].forEach(([x, r, t]) => fixed.steel.push(ringAt(x, r, t)));
+fixed.glow.push(ringAt(4.1, .52, .032));
+spin(around(8, () => block(.06, .2, .34, 4.04, .68, 0)), silver, .4);
+
+// Structure: four tie rods carry everything
+for (let i = 0; i < 4; i++) {
+  const a = Math.PI/4 + i * Math.PI/2;
+  fixed.dark.push(new THREE.CylinderGeometry(.05, .05, 8.1, 10).rotateZ(Math.PI/2).translate(-.25, Math.cos(a)*1.68, Math.sin(a)*1.68));
+  for (const x of [-3.35, -1.1, 1.1, 3.3]) fixed.steel.push(block(.14, .14, .14, x, Math.cos(a)*1.68, Math.sin(a)*1.68),
+    block(.05, .62, .05, x, 1.37, 0).rotateX(a));
+}
+merged(fixed.steel, steel, rig); merged(fixed.dark, dark, rig); merged(fixed.silver, silver, rig);
+merged(fixed.glow, glow, rig); merged(fixed.glass, glassMat, rig);
+
+// Nameplate: ZELINTIR cut into a metal plate bolted to the frame
+const plateArt = document.createElement('canvas'); plateArt.width = 1024; plateArt.height = 224;
+const plateTex = new THREE.CanvasTexture(plateArt);
+plateTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+function engrave() {
+  const g = plateArt.getContext('2d');
+  const base = g.createLinearGradient(0, 0, 0, 224);
+  base.addColorStop(0, '#3a4352'); base.addColorStop(.5, '#1d232e'); base.addColorStop(1, '#2a313e');
+  g.fillStyle = base; g.fillRect(0, 0, 1024, 224);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(200,215,240,${R()*.06})`; g.fillRect(R()*1024 - 150, R()*224, 80 + R()*300, 1); }
+  g.strokeStyle = 'rgba(190,210,245,.45)'; g.lineWidth = 3; g.strokeRect(16, 16, 992, 192);
+  for (const x of [44, 980]) for (const y of [44, 180]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = '#8995a8'; g.fill(); g.fillRect(x - 7, y - 1, 14, 2); }
+  g.font = '700 128px "Bricolage Grotesque", system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const word = 'ZELINTIR', gap = 24, widths = [...word].map(c => g.measureText(c).width);
+  const total = widths.reduce((s, v) => s + v) + gap * (word.length - 1), fit = Math.min(1, 860 / total);
+  const cutText = (dy, style) => {
+    g.save(); g.translate(512, 116 + dy); g.scale(fit, 1);
+    let x = -total / 2; g.fillStyle = style;
+    [...word].forEach((c, i) => { g.fillText(c, x, 0); x += widths[i] + gap; });
+    g.restore();
+  };
+  cutText(-4, '#05070c'); cutText(4, '#9fb4d8'); cutText(0, '#e6f0ff');
+  plateTex.needsUpdate = true;
+}
+engrave(); if (document.fonts) document.fonts.ready.then(engrave);
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(4.2, .92), new THREE.ShaderMaterial({
+  uniforms: { ...mech, uMap:{value:plateTex} },
+  vertexShader: machineVS,
+  fragmentShader: dissolve + `
+uniform sampler2D uMap; varying vec2 vUv;
+void main(){
+  float edge=cutline();
+  vec3 t=texture2D(uMap,vUv).rgb;
+  float sweep=exp(-pow((vUv.x-fract(uT*.07)*2.+.5)*5.,2.));
+  // lettering keeps a faint inner light so the name reads even before the machine wakes
+  float ink=smoothstep(.55,.9,t.g);
+  vec3 c=t*(.25+.7*uLight)+ink*vec3(.1,.16,.26)+t*sweep*.3*uLight+vec3(.35,.65,1.)*edge;
+  gl_FragColor=vec4(c,1.);
+}`
+}));
+plate.position.z = .09; plate.frustumCulled = false; sign.add(plate);
+merged([block(4.36, 1.06, .14, 0, 0, 0)], dark, sign);
+merged([block(3.9, .025, .02, 0, -.6, .06)], glow, sign);
+const struts = new THREE.Group(); sign.add(struts);
+merged([block(.09, 1, .09, -1.6, 0, -.2), block(.09, 1, .09, 1.6, 0, -.2)], steel, struts);
+
+let upright = false;
+function layoutMachine() { upright = camera.aspect < .8; uni.uTall.value = upright ? 1 : 0; }
+function machine(p, wake) {
+  const on = p < .775, back = ramp(p, .56, .76) * 3;
+  rig.visible = sign.visible = on;
+  rig.position.set(0, 0, MZ - back);
+  rig.rotation.z = upright ? -Math.PI/2 : 0;
+  rig.updateMatrixWorld(true);
+  uni.uM.value.copy(rig.matrixWorld);
+  if (!on) return;
+  mech.uAxis.value.set(upright ? 0 : 1, upright ? -1 : 0, 0);
+  mech.uMid.value.set(0, 0, MZ - back);
+  // under the chambers on wide screens, crowning the intake on tall ones
+  sign.position.set(0, upright ? 5.3 : -2.55, MZ - back + (upright ? .4 : 1.2));
+  struts.position.y = upright ? -.8 : .85;
+  mech.uLight.value = wake * (.75 + .25 * ramp(p, 0, .18));
+  mech.uGone.value = ramp(p, .6, .77);
+  for (const [mesh, speed] of spinners) mesh.rotation.x = (uni.uT.value * speed + p * speed * 14) * (reduced ? 0 : 1);
+}
+
 /* Depth, layer 1: nebula sky, horizon haze and vignette, locked to the camera's view direction */
 const bgUni = {
   uInvProj:{ value: camera.projectionMatrixInverse }, uCam:{ value: camera.matrixWorld },
@@ -350,7 +593,7 @@ const bgUni = {
 };
 const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.ShaderMaterial({
   uniforms: bgUni, depthTest: false, depthWrite: false,
-  defines: { OCTAVES: mobile ? 3 : 5 },
+  defines: { OCTAVES: lowEnd ? 2 : mobile ? 3 : 5 },
   vertexShader: `
 uniform mat4 uInvProj,uCam;
 varying vec3 vDir; varying vec2 vUv;
@@ -403,7 +646,7 @@ void main(){
 backdrop.frustumCulled = false; backdrop.renderOrder = -10; scene.add(backdrop);
 
 /* Depth, layer 2: motes at real distances, so near ones slide past far ones */
-const MOTES = mobile ? 1100 : 2600;
+const MOTES = lowEnd ? 500 : mobile ? 900 : 2600;
 const motePos = new Float32Array(MOTES*3), moteSeed = new Float32Array(MOTES);
 for (let i = 0; i < MOTES; i++) {
   motePos.set([(R()-.5)*90, (R()-.5)*55, 30 - R()*120], i*3);
@@ -460,8 +703,10 @@ const moodUni = [bgUni.uBase, bgUni.uA, bgUni.uB, bgUni.uGlow];
 function mood(u) {
   let i = 0; while (i < moods.length-2 && u > moods[i+1][0]) i++;
   const [a, from] = moods[i], [b, to] = moods[i+1], t = smooth(clamp((u-a)/(b-a)));
-  moodUni.forEach((m, k) => m.value.copy(from[k]).lerp(to[k], t));
+  const dark = 1 - ramp(u, .58, .8);
+  moodUni.forEach((m, k) => m.value.copy(from[k]).lerp(to[k], t).lerp(openingMood[k], dark));
 }
+const openingMood = ['#020309','#070d22','#04101f','#122452'].map(h => new THREE.Color(h));
 
 /* The drawing sheet: paper, hatched walls, lettering and title block */
 const S = mobile ? 90 : 130;
@@ -584,17 +829,37 @@ sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sun.shadow.bias = -.0005;
 Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
 scene.add(sun, new THREE.HemisphereLight(0xa8c8ff, 0x1b2338, .75));
 
-/* Timeline: [progress, orbit, height, distance, lookX, lookY] */
-const keys = [[0,0,3.5,13,0,0],[.25,.9,1.4,8,0,0],[.52,-.85,-.8,10,0,0],[.7,0,0,10.5,0,0],[.8,.75,.4,8,.6,.9],[1,-.28,0,12.5,0,-.7]];
+/* Timeline from the finished Z onward: [progress, orbit, height, distance, lookX, lookY] */
+const keys = [[.7,0,0,10.5,0,0],[.8,.75,.4,8,.6,.9],[1,-.28,0,12.5,0,-.7]];
 const look = new THREE.Vector3();
-function frame(p) {
+function keyPose(p) {
   let i = 0; while (i < keys.length-2 && p > keys[i+1][0]) i++;
   const a = keys[i], b = keys[i+1], t = smooth(clamp((p-a[0])/(b[0]-a[0])));
   const [, o, h, d, x, y] = a.map((v, j) => v + (b[j]-v)*t);
-  const dist = d * Math.max(1, .8 / camera.aspect);
-  camera.position.set(Math.sin(o)*dist, h, Math.cos(o)*dist);
-  camera.lookAt(look.set(x, y, 0));
-  uni.uFocus.value = camera.position.length();
+  return [o, h, d * Math.max(1, .8 / camera.aspect), x, y, 0];
+}
+// The opening frames the whole machine, whatever the screen shape, then hands over to the Z keys
+function machinePose(p) {
+  const tall = camera.aspect < .8, tan = Math.tan(camera.fov * Math.PI / 360);
+  const halfW = tall ? 2.55 : 6.1, halfH = tall ? 7 : 3.9;
+  const fit = Math.max(halfH / tan, halfW / (tan * camera.aspect)) + 1;
+  const near = ramp(p, 0, .24), turn = reduced ? 0 : 1, k = tall ? .45 : 1;
+  const orbit = turn * k * (-.52 + .2 * near + .62 * ramp(p, .2, .56));
+  const dist = fit * (reduced ? 1 : 1.2 - .2 * near - .05 * ramp(p, .24, .5));
+  const height = tall ? 3.4 : 2.6 - .9 * ramp(p, .2, .56);
+  return [orbit, height, dist, 0, tall ? -.2 : -1.4, MZ];
+}
+function frame(p) {
+  let pose = keyPose(Math.max(p, .7));
+  if (p < .7) {
+    const from = machinePose(p), w = ramp(p, .5, .7);
+    pose = from.map((v, i) => v + (pose[i] - v) * w);
+  }
+  const [o, h, dist, x, y, z] = pose;
+  camera.position.set(Math.sin(o)*dist, h, z + Math.cos(o)*dist);
+  camera.lookAt(look.set(x, y, z));
+  uni.uFocus.value = p < .7 ? camera.position.distanceTo(look) : camera.position.length();
+  uni.uSize.value = Math.max(.85, Math.min(1.5, dist / 12));
 }
 // Continues from whatever pose frame() left: front view, then overhead, then elevated
 function architecture(e) {
@@ -631,31 +896,43 @@ function flight(j) {
   }
   camera.lookAt(aim);
 }
-function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  uni.uPx.value = renderer.getPixelRatio() * innerHeight / 850;
+const canvas = document.querySelector('#gl');
+let viewW = 0, viewH = 0, quality = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
+function resize(force) {
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  if (w === viewW && h === viewH && force !== true) return;   // ignore address-bar-only resizes
+  viewW = w; viewH = h;
+  renderer.setPixelRatio(quality);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  uni.uPx.value = renderer.getPixelRatio() * h / 850;
+  layoutMachine();
 }
 addEventListener('resize', resize); resize();
 
-let u = target(), last = performance.now();
+let u = target(), last = performance.now(), slow = 0, age = 0;
 renderer.setAnimationLoop(now => {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
+  // if the GPU cannot hold about 40 fps, trade resolution for smoothness (ignores tab switches)
+  if (raw < .25) slow = Math.max(0, slow + (raw > .025 ? raw : -raw));
+  if (slow > 1.5 && quality > 1) { quality = Math.max(1, quality - .25); slow = 0; resize(true); }
+  age += dt;
   u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
   if (!reduced) uni.uT.value += dt;
   const p = Math.min(1, u), e = clamp((u - 1) / 1.4) * 1.4, j = clamp(u - 2.4);
   uni.uP.value = p; uni.uE.value = e;
-  // reduced motion: hold one camera angle, formed state follows scroll only
-  frame(reduced ? .7 : p);
+  // reduced motion: one steady front angle, formed state follows scroll only
+  if (reduced && p >= .7) frame(.7); else frame(p);
   if (e > 0) architecture(e);
   if (j > 0) flight(j);
   uni.uJ.value = j;
+  machine(p, reduced ? 1 : ramp(age, .1, 2.6));
   mood(u);
   bgUni.uScroll.value = u;
   bgUni.uHorizon.value = ramp(e, .8, 1.2) * (1 - ramp(j, .3, .55));
   bgUni.uCalm.value = ramp(j, .8, .98);
   // motes step back while the drawing is read
-  moteUni.uFade.value = 1 - .75 * ramp(e, .15, .45) * (1 - ramp(e, .6, 1));
+  moteUni.uFade.value = (1 - .75 * ramp(e, .15, .45) * (1 - ramp(e, .6, 1))) * (.2 + .8 * ramp(p, .6, .8));
   lineUni.uDraw.value = ramp(e, .24, .5);
   lineUni.uRise.value = clamp((e - .6) / .32);
   drawing.visible = e > .24 && j < .56;
