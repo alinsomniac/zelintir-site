@@ -158,7 +158,8 @@ try {
         if (route.path === '/') {
           assert(await menuButton.evaluate((node) => node === document.activeElement), `${route.name}: same-page navigation left focus in hidden menu`);
         } else {
-          assert(new URL(page.url()).hash === '#work', `${route.name}: Work link did not return to the homepage section`);
+          await page.waitForURL((url) => url.hash === '#work', { timeout: 2500 }).catch(() => null);
+          assert(new URL(page.url()).hash === '#work', `${route.name}: Work link did not return to the homepage section after its page transition`);
         }
       }
 
