@@ -346,6 +346,84 @@ a:focus-visible .motion-char::after {
   outline-offset: 3px;
 }
 
+
+/* Kononenko-inspired radial construction: a quiet eight-axis vision ring. */
+.hero-vision-orbit {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: min(56%, 430px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(214,229,175,.18);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  animation: vision-orbit-turn 52s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+  mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+}
+.hero-vision-orbit::before,
+.hero-vision-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgba(214,229,175,.16);
+  border-radius: 50%;
+}
+.hero-vision-orbit::after {
+  inset: 20%;
+  border-style: dashed;
+  opacity: .55;
+}
+.hero-vision-orbit span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(214,229,175,.32), transparent);
+  transform: rotate(var(--ray-angle)) translateY(-100%);
+  transform-origin: 50% 100%;
+}
+@keyframes vision-orbit-turn {
+  to { rotate: 360deg; }
+}
+
+/* Project visuals receive a pointer-centred light field and a measured depth plane. */
+.project-art {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  perspective: 1200px;
+}
+.project-art::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(194,217,108,.25), transparent 38%);
+  clip-path: circle(0% at var(--pointer-x) var(--pointer-y));
+  transition: opacity .3s ease, clip-path .6s var(--motion-ease-out);
+  mix-blend-mode: screen;
+}
+.project-art.has-radial-hover::after {
+  opacity: .82;
+  clip-path: circle(82% at var(--pointer-x) var(--pointer-y));
+}
+.project-stack__stage {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+.project-stack__card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.project-stack__card .project-art {
+  transform-style: preserve-3d;
+}
+
 /* Better line discipline for the typography masks. */
 .motion-line-mask {
   margin-block: -.02em;
