@@ -382,19 +382,32 @@ function mountPinnedWork() {
 }
 mountPinnedWork();
 
-/* A tactile text roll for concise links; screen readers get the unmodified label. */
+/* Character-by-character button rolls, with the original label retained for assistive tech. */
 function mountTextRolls() {
   if (reducedMotion) return;
 
   gsap.utils.toArray('.desktop-nav a, .header-contact, .text-arrow, .case-link, .contact-bottom a, .back-top').forEach((link) => {
     if (link.dataset.rollReady === 'true') return;
-    const textNodes = [...link.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    const accessibleLabel = link.getAttribute('aria-label') || link.innerText.trim();
+    if (accessibleLabel) link.setAttribute('aria-label', accessibleLabel);
+
+    const textNodes = [...link.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.length);
     textNodes.forEach((node) => {
-      const label = document.createElement('span');
-      label.className = 'motion-roll';
-      label.textContent = node.textContent;
-      label.dataset.rollText = node.textContent;
-      node.replaceWith(label);
+      const wrapper = document.createElement('span');
+      wrapper.className = 'motion-roll';
+      [...node.textContent].forEach((character, index) => {
+        const letter = document.createElement('span');
+        letter.className = 'motion-char';
+        letter.dataset.char = character === ' ' ? '\\u00a0' : character;
+        letter.style.setProperty('--char-index', String(Math.min(index, 20)));
+        letter.setAttribute('aria-hidden', 'true');
+        const base = document.createElement('span');
+        base.className = 'motion-char__base';
+        base.textContent = character;
+        letter.append(base);
+        wrapper.append(letter);
+      });
+      node.replaceWith(wrapper);
     });
     link.dataset.rollReady = 'true';
   });
