@@ -98,28 +98,43 @@ html.lenis.lenis-stopped {
 
 .motion-roll {
   position: relative;
-  display: inline-block;
-  overflow: hidden;
+  display: inline;
+  white-space: pre;
   vertical-align: bottom;
   line-height: 1.35;
 }
-.motion-roll::after {
-  content: attr(data-roll-text);
+.motion-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  white-space: pre;
+  vertical-align: bottom;
+}
+.motion-char__base {
+  display: block;
+  white-space: pre;
+  transition: transform .34s var(--motion-ease-out);
+  transition-delay: calc(var(--char-index, 0) * 14ms);
+}
+.motion-char::after {
+  content: attr(data-char);
   position: absolute;
   left: 0;
   top: 100%;
   display: block;
   white-space: pre;
   color: var(--green);
-  transition: transform .38s var(--motion-ease-out);
+  transform: translateY(0);
+  transition: transform .34s var(--motion-ease-out);
+  transition-delay: calc(var(--char-index, 0) * 14ms);
 }
-a:hover .motion-roll,
-a:focus-visible .motion-roll {
+a:hover .motion-char__base,
+a:focus-visible .motion-char__base {
   transform: translateY(-100%);
-  transition: transform .38s var(--motion-ease-out);
 }
-a .motion-roll {
-  transition: transform .38s var(--motion-ease-out);
+a:hover .motion-char::after,
+a:focus-visible .motion-char::after {
+  transform: translateY(-100%);
 }
 
 .motion-odometer {
@@ -386,7 +401,9 @@ a .motion-roll {
   .motion-route-veil,
   .motion-line,
   .motion-roll,
-  .motion-roll::after,
+  .motion-char,
+  .motion-char__base,
+  .motion-char::after,
   .motion-odometer__strip,
   .studio-preloader--gsap * {
     animation: none !important;
