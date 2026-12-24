@@ -302,55 +302,39 @@ mountScrollDetails();
 
 /* Featured work deck: a pinned, image-led sequence with a real progress HUD. */
 function mountPinnedWork() {
-  const grid = document.querySelector('.project-grid');
-  if (!grid || grid.dataset.pinnedByGsap === 'true') return;
+  const grid = document.querySelector('.project-grid--sequence');
+  if (!grid) return;
 
   const cards = [...grid.querySelectorAll(':scope > .project')];
   if (cards.length < 2) return;
 
   const media = gsap.matchMedia();
   media.add('(min-width: 1100px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)', () => {
-    const parent = grid.parentNode;
-    const shell = document.createElement('div');
-    shell.className = 'project-stack';
-    shell.setAttribute('aria-label', 'Selected concept studies');
-
-    const stage = document.createElement('div');
-    stage.className = 'project-stack__stage';
-    stage.setAttribute('role', 'region');
-    stage.setAttribute('aria-label', 'Scroll through selected work');
-
     const hud = document.createElement('div');
     hud.className = 'project-stack__hud';
     hud.innerHTML = '<span>SELECTED WORK</span><strong>01 / 02</strong><i><b></b></i>';
-    stage.append(hud, ...cards);
-    shell.append(stage);
-    parent.insertBefore(shell, grid);
-    grid.remove();
-    grid.dataset.pinnedByGsap = 'true';
-
-    cards.forEach((card, index) => {
-      card.classList.add('project-stack__card');
-      card.style.zIndex = String(index + 1);
-      card.inert = index > 0;
-      card.setAttribute('aria-hidden', String(index > 0));
-      gsap.set(card, { clipPath: index ? 'inset(100% 0 0 0)' : 'inset(0% 0 0 0)' });
-    });
+    grid.append(hud);
 
     const progressFill = hud.querySelector('b');
     const count = hud.querySelector('strong');
-    stage.style.perspective = '1800px';
-    stage.style.transformStyle = 'preserve-3d';
+
+    cards.forEach((card, index) => {
+      card.classList.add('project-stack__card');
+      card.inert = index > 0;
+      card.setAttribute('aria-hidden', String(index > 0));
+      gsap.set(card, {
+        zIndex: index + 1,
+        clipPath: index ? 'inset(100% 0 0 0)' : 'inset(0% 0 0 0)'
+      });
+      if (index > 0) gsap.set(card, { rotationX: -13, z: -180, scale: 0.94, yPercent: 9 });
+    });
 
     const timeline = gsap.timeline({
       scrollTrigger: {
-        trigger: shell,
+        trigger: grid,
         start: 'top top',
-        end: () => `+=${window.innerHeight * (cards.length - 1) * 1.2}`,
-        pin: stage,
-        pinSpacing: true,
+        end: 'bottom bottom',
         scrub: 0.6,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate(self) {
           const index = Math.min(cards.length - 1, Math.round(self.progress * (cards.length - 1)));
@@ -361,27 +345,50 @@ function mountPinnedWork() {
             card.setAttribute('aria-hidden', String(!active));
           });
           gsap.set(progressFill, { scaleX: self.progress });
+
+          // Soft quartic cushion at the sticky scene's entry and exit.
           const cushionRange = window.innerHeight * 0.25;
-          const scrollRange = window.innerHeight * (cards.length - 1) * 1.2;
-          const distanceFromEdge = Math.min(self.progress, 1 - self.progress) * scrollRange;
-          const q = Math.max(0, Math.min(1, 1 - distanceFromEdge / Math.max(1, cushionRange)));
+          const scrollRange = Math.max(1, grid.offsetHeight - window.innerHeight);
+          const edgeDistance = Math.min(self.progress, 1 - self.progress) * scrollRange;
+          const q = Math.max(0, Math.min(1, 1 - edgeDistance / cushionRange));
           const cushion = cushionRange * q * q * q * (4 - q) / 16;
           const direction = self.progress < 0.5 ? 1 : -1;
           const dpr = window.devicePixelRatio || 1;
-          stage.style.translate = `0 ${Math.round(cushion * direction * dpr) / dpr}px`;
+          grid.style.setProperty('--sticky-cushion', `${Math.round(cushion * direction * dpr) / dpr}px`);
         }
       }
     });
 
     cards.slice(1).forEach((card, index) => {
-      const position = index;
       const previous = cards[index];
+      const position = index;
       timeline
-        .fromTo(card, { rotationX: -13, z: -180, scale: 0.94, yPercent: 9 }, { rotationX: 0, z: 0, scale: 1, yPercent: 0, duration: 1, ease: 'none' }, position)
-        .to(card, { clipPath: 'inset(0% 0 0 0)', duration: 1, ease: 'none' }, position)
-        .fromTo(card.querySelector('.project-art'), { scale: 1.12 }, { scale: 1, duration: 1, ease: 'power2.out' }, position)
-        .to(previous.querySelector('.project-art'), { yPercent: -9, scale: 1.025, duration: 0.58, ease: 'none' }, position)
-        .to(previous.querySelector('.project-info'), { autoAlpha: 0, y: -24, duration: 0.38, ease: 'power1.in' }, position);
+        .to(card, {
+          rotationX: 0,
+          z: 0,
+          scale: 1,
+          yPercent: 0,
+          clipPath: 'inset(0% 0 0 0)',
+          duration: 1,
+          ease: 'none'
+        }, position)
+        .fromTo(card.querySelector('.project-art'), { scale: 1.12 }, {
+          scale: 1,
+          duration: 1,
+          ease: 'power2.out'
+        }, position)
+        .to(previous.querySelector('.project-art'), {
+          yPercent: -9,
+          scale: 1.025,
+          duration: 0.58,
+          ease: 'none'
+        }, position)
+        .to(previous.querySelector('.project-info'), {
+          autoAlpha: 0,
+          y: -24,
+          duration: 0.38,
+          ease: 'power1.in'
+        }, position);
     });
 
     ScrollTrigger.refresh();
@@ -389,19 +396,14 @@ function mountPinnedWork() {
     return () => {
       timeline.scrollTrigger?.kill();
       timeline.kill();
-      stage.style.removeProperty('translate');
-      stage.style.removeProperty('perspective');
-      stage.style.removeProperty('transform-style');
+      hud.remove();
+      grid.style.removeProperty('--sticky-cushion');
       cards.forEach((card) => {
         card.classList.remove('project-stack__card');
         card.inert = false;
         card.removeAttribute('aria-hidden');
-        card.style.removeProperty('z-index');
         gsap.set(card, { clearProps: 'all' });
       });
-      grid.replaceChildren(...cards);
-      shell.replaceWith(grid);
-      delete grid.dataset.pinnedByGsap;
     };
   });
 }
