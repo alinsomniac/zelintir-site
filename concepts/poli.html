@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Poliform, rooms in proportion. A concept by Zelintir</title>
+<title data-en="Poliform, rooms in proportion. A concept by Zelintir">Poliform, des pièces en proportion. Un concept Zelintir</title>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Tenor+Sans&display=swap" rel="stylesheet">
 <style>
 :root{--ivory:#efe9df;--sand:#cdbda6;--walnut:#35261c;--night:#1a1918;--ease:cubic-bezier(.16,1,.3,1)}
@@ -110,36 +110,44 @@ dialog[open] div>*{animation:rise 1.1s .35s var(--ease) both}
 <main id="top">
 <section id="hero" data-scroll>
  <div class="stick">
-  <div class="pic p9" role="img" aria-label="A wide living room with a long sofa and leather armchairs, looking out over a misty city"></div>
+  <div class="pic p9" role="img" aria-label="Grand séjour avec un long canapé et des fauteuils en cuir, face à une ville dans la brume" data-en-label="A wide living room with a long sofa and leather armchairs, looking out over a misty city"></div>
   <div class="veil"></div>
-  <div class="title"><h1 aria-label="Rooms, composed."><span aria-hidden="true"><i style="--k:0">Rooms,</i></span> <span aria-hidden="true"><i style="--k:1">composed.</i></span></h1><p>Italian living, measured in light and proportion.</p><a class="link" href="#rooms">Walk through the rooms</a></div>
+  <div class="title"><h1 aria-label="Pièces composées." data-en-label="Rooms, composed."><span aria-hidden="true" data-en="&lt;i style=&quot;--k:0&quot;&gt;Rooms,&lt;/i&gt;"><i style="--k:0">Pièces</i></span> <span aria-hidden="true" data-en="&lt;i style=&quot;--k:1&quot;&gt;composed.&lt;/i&gt;"><i style="--k:1">composées.</i></span></h1><p data-en="Italian living, measured in light and proportion.">L’art de vivre italien, mesuré en lumière et en proportion.</p><a class="link" href="#rooms" data-en="Walk through the rooms">Parcourir les pièces</a></div>
   <i class="door"></i><i class="door"></i>
  </div>
 </section>
 <section id="rooms">
- <div class="stick"><h2>The rooms</h2><p class="count" aria-hidden="true"></p><div class="ghost" aria-hidden="true"></div><div id="track"></div></div>
+ <div class="stick"><h2 data-en="The rooms">Les pièces</h2><p class="count" aria-hidden="true"></p><div class="ghost" aria-hidden="true"></div><div id="track"></div></div>
 </section>
 </main>
 <footer>
- <div class="vignette pic p4" role="img" aria-label="A rounded armchair beside a lit lamp in a dark panelled room"></div>
- <div class="end"><h2>Begin with a room.</h2>
- <nav><a class="link" href="mailto:zelintir@gmail.com">Contact Zelintir</a><a class="link" href="#top">Return to the top</a></nav>
- <small>An unofficial design concept by Zelintir. Not affiliated with or endorsed by Poliform.</small></div>
+ <div class="vignette pic p4" role="img" aria-label="Fauteuil arrondi près d’une lampe allumée dans une pièce aux boiseries sombres" data-en-label="A rounded armchair beside a lit lamp in a dark panelled room"></div>
+ <div class="end"><h2 data-en="Begin with a room.">Commencez par une pièce.</h2>
+ <nav><a class="link" href="mailto:zelintir@gmail.com" data-en="Contact Zelintir">Contacter Zelintir</a><a class="link" href="#top" data-en="Return to the top">Retour en haut</a></nav>
+ <small data-en="An unofficial design concept by Zelintir. Not affiliated with or endorsed by Poliform.">Un concept de design non officiel de Zelintir, sans lien avec Poliform ni approbation de sa part.</small></div>
 </footer>
-<dialog aria-labelledby="dn"><div class="pic" id="big" role="img"></div><div><section><h3 id="dn"></h3><p id="dd"></p></section><button class="link" id="back" autofocus>Back to the rooms</button></div></dialog>
+<dialog aria-labelledby="dn"><div class="pic" id="big" role="img"></div><div><section><h3 id="dn"></h3><p id="dd"></p></section><button class="link" id="back" autofocus data-en="Back to the rooms">Retour aux pièces</button></div></dialog>
 <script>
 (() => {
+// French unless English was asked for
+let kept; try { kept = localStorage.getItem('zelintir-lang'); } catch {}
+const EN = (new URLSearchParams(location.search).get('lang') || kept) === 'en', say = (fr, en) => EN ? en : fr;
+if (EN) {
+  document.documentElement.lang = 'en';
+  for (const el of document.querySelectorAll('[data-en]')) el.innerHTML = el.dataset.en;
+  for (const el of document.querySelectorAll('[data-en-label]')) el.setAttribute('aria-label', el.dataset.enLabel);
+}
 const $ = q => document.querySelector(q), still = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = v => Math.min(1, Math.max(0, v));
 const R = [
- ['p7','Garden salon','Living','Two long sofas face each other across a dark low table, with tall windows open to the trees.'],
- ['p8','Lantern wall','Living','A pale sofa against a wall of soft light, set inside a painted and gilded hall.'],
- ['p6','Travertine lounge','Living','Deep, soft modules run beside stone columns and a lit wall of dark shelving.'],
- ['p3','Dressing room','Night','Glass doors, warm interior light and drawers that turn storage into architecture.'],
- ['p5','Garden daybed','Outdoor','A round daybed with a woven back, set on pale decking against old stone.']
+ ['p7',say("Salon sur jardin", "Garden salon"),say("Séjour", "Living"),say("Deux longs canapés se font face autour d’une table basse sombre, devant de hautes fenêtres ouvertes sur les arbres.", "Two long sofas face each other across a dark low table, with tall windows open to the trees.")],
+ ['p8',say("Mur de lumière", "Lantern wall"),say("Séjour", "Living"),say("Un canapé clair contre un mur de lumière douce, au cœur d’une salle peinte et dorée.", "A pale sofa against a wall of soft light, set inside a painted and gilded hall.")],
+ ['p6',say("Salon travertin", "Travertine lounge"),say("Séjour", "Living"),say("Des modules profonds et moelleux longent des colonnes de pierre et une bibliothèque sombre éclairée.", "Deep, soft modules run beside stone columns and a lit wall of dark shelving.")],
+ ['p3',say("Dressing", "Dressing room"),say("Nuit", "Night"),say("Portes vitrées, lumière chaude et tiroirs qui font du rangement une architecture.", "Glass doors, warm interior light and drawers that turn storage into architecture.")],
+ ['p5',say("Lit de repos", "Garden daybed"),say("Extérieur", "Outdoor"),say("Un lit de repos rond au dossier tressé, posé sur une terrasse claire contre la pierre ancienne.", "A round daybed with a woven back, set on pale decking against old stone.")]
 ];
 const track = $('#track'), dialog = $('dialog'); let opener;
-track.innerHTML = R.map(([c, n, k], i) => `<button class="room ${/p[3568]/.test(c) ? 'tall' : c === 'p7' ? 'wide' : ''}" data-i="${i}" aria-label="Open ${n}"><div class="frame"><div class="pic ${c}"></div></div><strong>${n}</strong><span>${k}</span></button>`).join('');
+track.innerHTML = R.map(([c, n, k], i) => `<button class="room ${/p[3568]/.test(c) ? 'tall' : c === 'p7' ? 'wide' : ''}" data-i="${i}" aria-label="${say('Ouvrir', 'Open')} ${n}"><div class="frame"><div class="pic ${c}"></div></div><strong>${n}</strong><span>${k}</span></button>`).join('');
 track.addEventListener('click', e => {
   const b = e.target.closest('.room'); if (!b) return;
   const [c, n, , d] = R[b.dataset.i]; opener = b;
