@@ -368,12 +368,6 @@ h2.rise{translate:0}
 #seren iframe{width:100%;height:100%;border:0;display:block}
 #seren-back{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:12px;min-height:44px;padding:0 1.1rem;border:1px solid #2a211833;border-radius:99px;background:#f4eee3e6;color:#2a2118;font:400 .95rem system-ui,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#seren{transition:opacity .2s;clip-path:none!important}}
-/* phones: no live blur over the 3D canvas, no looping repaints */
-@media(max-width:800px),(pointer:coarse){
-  #head.solid{background:#05070cf5;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0a0f1ff0}
-  .floor,#contact.live .floor,.rings i,#contact.live .rings i{animation:none}
-}
 </style>
 <noscript><style>.rise{opacity:1;translate:0}.w i{transform:none}#intro{display:none}#track{height:100svh}</style></noscript>
 </head>
@@ -689,12 +683,12 @@ function ui(p, e = 0, j = 0, g = 0) {
 
 /* Scene */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#gl'), antialias: !lowEnd }); }
+try { renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#gl'), antialias: true }); }
 catch (e) {
   document.documentElement.classList.add('fallback');
   addEventListener('scroll', () => ui(target())); ui(target()); return;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, lowEnd ? 1 : mobile ? 1.25 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
 const N = lowEnd ? 13000 : mobile ? 18000 : 55000;
 
@@ -928,7 +922,7 @@ const bgUni = {
 };
 const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.ShaderMaterial({
   uniforms: bgUni, depthTest: false, depthWrite: false,
-  defines: { OCTAVES: mobile ? 2 : 5 },
+  defines: { OCTAVES: lowEnd ? 2 : mobile ? 3 : 5 },
   vertexShader: `
 uniform mat4 uInvProj,uCam;
 varying vec3 vDir; varying vec2 vUv;
@@ -1486,11 +1480,11 @@ function approach(dt) {
 }
 
 const canvas = document.querySelector('#gl');
-let viewW = 0, viewH = 0, quality = Math.min(devicePixelRatio, lowEnd ? 1 : mobile ? 1.25 : 2);
+let viewW = 0, viewH = 0, quality = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
 function resize(force) {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   if (w === viewW && h === viewH && force !== true) return;   // ignore address-bar-only resizes
-  viewW = w; viewH = h; drawn = false;
+  viewW = w; viewH = h;
   renderer.setPixelRatio(quality);
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -1502,8 +1496,6 @@ addEventListener('resize', resize); resize();
 // room for the project stops (the stylesheet holds the story's own length)
 const sizeTrack = () => { track.style.height = (mobileQuery.matches ? 830 + 160*shows.length : 1020 + 200*shows.length) + 'vh'; };
 sizeTrack(); mobileQuery.addEventListener?.('change', sizeTrack);
-const work = document.querySelector('#work');
-let drawn = false;
 let u = target(), last = performance.now(), slow = 0, age = 0;
 renderer.setAnimationLoop(now => {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
@@ -1512,7 +1504,6 @@ renderer.setAnimationLoop(now => {
   if (slow > 1.5 && quality > 1) { quality = Math.max(1, quality - .25); slow = 0; resize(true); }
   age += dt;
   if (caseShow && caseShow.covered) return;               // nothing to draw behind the case study
-  if (mobile && drawn && !caseShow && Math.abs(target() - u) < .003 && work.getBoundingClientRect().top < viewH * .1) return;
   u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * (mobile ? 9 : 5)));   // phones follow the finger more closely
   if (!reduced) uni.uT.value += dt;
   // u counts the project stops; t is the original story position with those stops taken out
@@ -1557,7 +1548,7 @@ renderer.setAnimationLoop(now => {
   if (showing > 0) for (const l of lines) l.style.opacity *= 1 - showing;
   clearView();
   placeHitArea();
-  renderer.render(scene, camera); drawn = true;
+  renderer.render(scene, camera);
 });
 })();
 </script>
@@ -1635,8 +1626,7 @@ function onScroll() {
   steps.style.setProperty('--p', p);
   [...steps.children].forEach((li, i) => li.classList.toggle('lit', p > i / 4 + .02));
 }
-let scrollQueued = false;
-addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; onScroll(); }); } }, { passive: true }); addEventListener('resize', onScroll); onScroll();
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
 /* cards lean toward the pointer and catch its light */
 function lean(el, frame, rx, ry) {
