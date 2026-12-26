@@ -368,6 +368,12 @@ h2.rise{translate:0}
 #seren iframe{width:100%;height:100%;border:0;display:block}
 #seren-back{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:12px;min-height:44px;padding:0 1.1rem;border:1px solid #2a211833;border-radius:99px;background:#f4eee3e6;color:#2a2118;font:400 .95rem system-ui,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#seren{transition:opacity .2s;clip-path:none!important}}
+#wa{position:fixed;z-index:7;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;min-height:58px;padding:0 24px 0 20px;border-radius:99px;background:#25d366;color:#04210f;font-weight:700;font-size:1.05rem;text-decoration:none;box-shadow:0 10px 30px -6px #000c,0 0 0 1px #ffffff40;transition:translate .25s,box-shadow .25s}
+#wa:hover{translate:0 -3px;box-shadow:0 14px 36px -6px #25d36699,0 0 0 1px #ffffff66}
+#wa:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#wa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#contact{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+@media(max-width:800px),(orientation:portrait){#hero{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}#hero .hint{display:none}.line{bottom:calc(9vh + 56px + env(safe-area-inset-bottom,0px))}}
 </style>
 <noscript><style>.rise{opacity:1;translate:0}.w i{transform:none}#intro{display:none}#track{height:100svh}</style></noscript>
 </head>
@@ -455,6 +461,7 @@ h2.rise{translate:0}
 </section>
 <div id="seren" role="dialog" aria-modal="true" aria-label="Concept SÉRÉN" data-en-label="SÉRÉN concept" hidden><button type="button" id="seren-back" data-en="← Back">← Retour</button></div>
 <div id="bar" aria-hidden="true"><i></i></div>
+<a id="wa" href="https://wa.me/212694493705" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span data-en="WhatsApp me">WhatsApp</span></a>
 <button type="button" id="enter" aria-label="Ouvrir l’étude de concept Snøhetta" data-en-label="Open the Snøhetta concept case study" hidden></button>
 <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
   <button type="button" id="case-back" data-en="&lt;span aria-hidden=&quot;true&quot;&gt;←&lt;/span&gt; Back">← Retour</button>
@@ -972,7 +979,22 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`
 }));
-backdrop.frustumCulled = false; backdrop.renderOrder = -10; scene.add(backdrop);
+backdrop.frustumCulled = false; backdrop.renderOrder = -10;
+// phones: paint the soft nebula at half resolution, then stretch it behind the scene
+const bgScene = new THREE.Scene(), bgRT = mobile ? new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }) : null;
+if (mobile) {
+  bgScene.add(backdrop);
+  const blit = new THREE.Mesh(backdrop.geometry, new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: bgRT.texture } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: 'uniform sampler2D uMap; varying vec2 vUv; void main(){ gl_FragColor=texture2D(uMap,vUv); }'
+  }));
+  blit.frustumCulled = false; blit.renderOrder = -10; scene.add(blit);
+} else scene.add(backdrop);
+function paintSky() {
+  if (!mobile) return;
+  renderer.setRenderTarget(bgRT); renderer.render(bgScene, camera); renderer.setRenderTarget(null);
+}
 
 /* Depth, layer 2: motes at real distances, so near ones slide past far ones */
 const MOTES = lowEnd ? 500 : mobile ? 900 : 2600;
@@ -1102,10 +1124,18 @@ const leaf = mat3(0x3f5a43, { flatShading: true });
 const building = new THREE.Group(); scene.add(building);
 const cube = new THREE.BoxGeometry(1,1,1);
 const doors = [];
+const batches = new Map();
 function box(x0, x1, y0, y1, z0, z1, m) {
-  const b = new THREE.Mesh(cube, m);
-  b.scale.set(x1-x0, y1-y0, z1-z0); b.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
-  b.castShadow = b.receiveShadow = true; building.add(b);
+  if (!batches.has(m)) batches.set(m, []);
+  batches.get(m).push(new THREE.Matrix4().makeScale(x1-x0, y1-y0, z1-z0)
+    .setPosition((x0+x1)/2, (y0+y1)/2, (z0+z1)/2));
+}
+// door parts move on their own; instancing them too avoids shader switching on shared materials
+function single(m) {
+  const mesh = new THREE.InstancedMesh(cube, m, 1);
+  mesh.setMatrixAt(0, new THREE.Matrix4());
+  mesh.frustumCulled = false;
+  return mesh;
 }
 // u runs along the face, v is depth measured outward from the wall line
 function face(alongX, at, half, centres, f) {
@@ -1125,8 +1155,8 @@ function face(alongX, at, half, centres, f) {
     if (!sill) {
       for (const side of [-1,1]) {
         const hinge = new THREE.Group(); hinge.position.set(side*.45, 0, at);
-        const pane = new THREE.Mesh(cube, glass); pane.scale.set(.44,.95,.03); pane.position.set(-side*.22,.48,0);
-        const handle = new THREE.Mesh(cube, metal); handle.scale.set(.02,.3,.08); handle.position.set(-side*.38,.45,0);
+        const pane = single(glass); pane.scale.set(.44,.95,.03); pane.position.set(-side*.22,.48,0);
+        const handle = single(metal); handle.scale.set(.02,.3,.08); handle.position.set(-side*.38,.45,0);
         hinge.add(pane, handle); building.add(hinge); doors.push([hinge, side]);
       }
       u = b; continue;
@@ -1154,6 +1184,13 @@ for (const [x,z] of [[-6.6,4.8],[-4.9,5],[5.2,4.9],[6.6,3.2],[-6.6,-3.6]]) {
   box(x-.04,x+.04,0,.5,z-.04,z+.04,metal);
   const t = new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1), leaf);
   t.position.set(x,.8,z); t.scale.y = 1.2; t.castShadow = true; building.add(t);
+}
+for (const [m, list] of batches) {
+  const mesh = new THREE.InstancedMesh(cube, m, list.length);
+  list.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  building.add(mesh);
 }
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.ShadowMaterial({ opacity: .45 }));
 ground.rotation.x = -Math.PI/2; ground.position.y = -.13; ground.receiveShadow = true; scene.add(ground);
@@ -1487,11 +1524,30 @@ function resize(force) {
   viewW = w; viewH = h;
   renderer.setPixelRatio(quality);
   renderer.setSize(w, h, false);
+  if (bgRT) bgRT.setSize(Math.ceil(w * quality / 2), Math.ceil(h * quality / 2));
   camera.aspect = w / h; camera.updateProjectionMatrix();
   uni.uPx.value = renderer.getPixelRatio() * h / 850;
   shows.forEach(layoutShow);
 }
 addEventListener('resize', resize); resize();
+
+// compile shaders and upload textures behind the intro, not mid-scroll
+renderer.shadowMap.autoUpdate = false;
+let shadowKey = '';
+const warmRT = new THREE.WebGLRenderTarget(64, 64);
+function warm() {
+  const was = [];
+  scene.traverse(o => { was.push([o, o.visible]); o.visible = true; });
+  clip.constant = 10;
+  camera.position.set(12, 12, 18); camera.lookAt(0, 1, 0);
+  paintSky();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.setRenderTarget(warmRT); renderer.render(scene, camera); renderer.setRenderTarget(null);
+  was.forEach(([o, v]) => o.visible = v);
+  shadowKey = '';
+}
+warm();
+document.fonts?.ready.then(warm);
 
 // room for the project stops (the stylesheet holds the story's own length)
 const sizeTrack = () => { track.style.height = (mobileQuery.matches ? 830 + 160*shows.length : 1020 + 200*shows.length) + 'vh'; };
@@ -1501,7 +1557,7 @@ renderer.setAnimationLoop(now => {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
   // if the GPU cannot hold about 40 fps, trade resolution for smoothness (ignores tab switches)
   if (raw < .25) slow = Math.max(0, slow + (raw > .025 ? raw : -raw));
-  if (slow > 1.5 && quality > 1) { quality = Math.max(1, quality - .25); slow = 0; resize(true); }
+  if (slow > 1.5 && quality > 1.25) { quality = Math.max(1.25, quality - .25); slow = 0; resize(true); }
   age += dt;
   if (caseShow && caseShow.covered) return;               // nothing to draw behind the case study
   u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * (mobile ? 9 : 5)));   // phones follow the finger more closely
@@ -1548,6 +1604,9 @@ renderer.setAnimationLoop(now => {
   if (showing > 0) for (const l of lines) l.style.opacity *= 1 - showing;
   clearView();
   placeHitArea();
+  paintSky();
+  const key = building.visible ? clip.constant.toFixed(3) + '|' + doors[0][0].rotation.y.toFixed(3) : '';
+  if (key !== shadowKey) { shadowKey = key; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene, camera);
 });
 })();
