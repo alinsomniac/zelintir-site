@@ -697,7 +697,7 @@ catch (e) {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
-const N = lowEnd ? 13000 : mobile ? 18000 : 55000;
+const N = lowEnd ? 10000 : mobile ? 17000 : 55000;
 
 /* Architecture: every line is a segment on the ground plane (x, z) */
 const WHITE = [.92,.96,1], CYAN = [.36,.86,1];
