@@ -374,7 +374,7 @@ h2.rise{translate:0}
 .ticks li::before{content:"";position:absolute;left:4px;top:17px;width:6px;height:12px;border:solid var(--lime);border-width:0 2px 2px 0;rotate:45deg}
 #why figure{margin:0;justify-self:center;text-align:center}
 #why figcaption{margin-top:14px;font-weight:300;font-size:.82rem;color:#8d99b3}
-.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/17.5;border:9px solid #161b28;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 50px 90px -40px #000,0 0 0 1px #ffffff26;text-align:left}
+.ba-phone{position:relative;width:min(300px,78vw);aspect-ratio:9/17.5;border:9px solid #161b28;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 50px 90px -40px #000,0 0 0 1px #ffffff26;text-align:left}
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:14px;transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
 .pg .bar{font:400 .66rem system-ui;text-align:center;padding:6px;border-radius:8px;background:#0000000f}
 .pg h4,.pg p{margin:0}
@@ -384,7 +384,7 @@ h2.rise{translate:0}
 .before p{font-size:.56rem;line-height:1.25;text-align:justify}
 .before u{font-size:.58rem;color:#00c}.before small{margin-top:auto;text-align:center}
 .after-pg{background:#f5efe6;color:#241a12;clip-path:inset(0 0 0 100%)}
-.phone.new .after-pg{clip-path:inset(0)}
+.ba-phone.new .after-pg{clip-path:inset(0)}
 .after-pg b{font-size:1.05rem}
 .after-pg .nour-art{flex:1;min-height:0;border-radius:18px;background:linear-gradient(160deg,#e9d5b8,#b98a5a);display:grid;place-items:center}
 .after-pg .nour-art{overflow:hidden}
@@ -422,6 +422,8 @@ h2.rise{translate:0}
 #seren{position:fixed;inset:0;z-index:20;background:#f4eee3;clip-path:inset(0);transition:clip-path .9s cubic-bezier(.7,0,.2,1),opacity .5s}
 #seren.arriving{clip-path:inset(var(--from,0));opacity:0}
 #seren[hidden]{display:none}
+.like{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:12px;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:#25d366;color:#04210f;font:700 .88rem "Bricolage Grotesque",system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px -8px #0008}
+#case .cs-want{display:inline-flex;align-items:center;min-height:52px;margin:24px 8px 8px;padding:0 26px;border-radius:99px;background:#25d366;color:#04210f;font-weight:700;text-decoration:none}
 #seren iframe{width:100%;height:100%;border:0;display:block}
 #seren-back{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:12px;min-height:44px;padding:0 1.1rem;border:1px solid #2a211833;border-radius:99px;background:#f4eee3e6;color:#2a2118;font:400 .95rem system-ui,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#seren{transition:opacity .2s;clip-path:none!important}}
@@ -464,7 +466,7 @@ h2.rise{translate:0}
   <div class="ba rise" role="group" aria-label="Comparer" data-en-label="Compare"><button type="button" data-ba="0" aria-pressed="false" data-en="Before">Avant</button><button type="button" data-ba="1" aria-pressed="true" data-en="After">Après</button></div>
   <ul class="ticks"><li class="rise" style="--i:0" data-en="&lt;b&gt;Understood at a glance&lt;/b&gt;: what you do, and where"><b>Compris d’un coup d’œil</b> ce que vous faites, et où</li><li class="rise" style="--i:1" data-en="&lt;b&gt;Your work up front&lt;/b&gt;, not a paragraph about you"><b>Votre travail en grand</b>, pas un paragraphe sur vous</li><li class="rise" style="--i:2" data-en="&lt;b&gt;One tap&lt;/b&gt; to message you on WhatsApp"><b>Un seul geste</b> pour vous écrire sur WhatsApp</li><li class="rise" style="--i:3" data-en="&lt;b&gt;Readable on a phone&lt;/b&gt;, no pinching"><b>Lisible sur téléphone</b>, sans zoomer</li></ul>
   </div>
-  <figure class="rise"><div class="phone" id="phone"><div class="pg before"><div class="bar">atelier-nour.example</div><h4>Bienvenue sur notre site web !!!</h4><div class="img404">image</div><p data-en="Our company was founded with the aim of satisfying our valued customers with quality products and quality service. Feel free to browse our various sections for more information about our activities.">Notre société a été créée avec la volonté de satisfaire notre aimable clientèle par des produits de qualité et un service de qualité. N’hésitez pas à consulter nos différentes rubriques pour plus d’informations sur nos activités.</p><u data-en="Home | Company | Products | Misc">Accueil | Société | Produits | Divers</u><small data-en="Site under construction">Site en construction</small></div><div class="pg after-pg"><div class="bar">atelier-nour.example</div><b>Atelier Nour</b><div class="nour-art"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 52h160v9H20zM34 61h8v47h-8zM158 61h8v47h-8zM76 20c0 20 8 32 24 32s24-12 24-32zM97 20h6v-8h-6z"/></svg></div><h4 data-en="Walnut tables, made in Fez.">Tables en noyer, faites à Fès.</h4><p data-en="Made to order. Delivered across Morocco.">Sur mesure. Livraison partout au Maroc.</p><span class="go" data-en="Ask for a quote on WhatsApp">Demander un devis sur WhatsApp</span><small data-en="See our work · Find us">Voir les réalisations · Nous trouver</small></div></div><figcaption data-en="Fictional example, made to illustrate.">Exemple fictif, créé pour la démonstration.</figcaption></figure>
+  <figure class="rise"><div class="ba-phone" id="phone"><div class="pg before"><div class="bar">atelier-nour.example</div><h4>Bienvenue sur notre site web !!!</h4><div class="img404">image</div><p data-en="Our company was founded with the aim of satisfying our valued customers with quality products and quality service. Feel free to browse our various sections for more information about our activities.">Notre société a été créée avec la volonté de satisfaire notre aimable clientèle par des produits de qualité et un service de qualité. N’hésitez pas à consulter nos différentes rubriques pour plus d’informations sur nos activités.</p><u data-en="Home | Company | Products | Misc">Accueil | Société | Produits | Divers</u><small data-en="Site under construction">Site en construction</small></div><div class="pg after-pg"><div class="bar">atelier-nour.example</div><b>Atelier Nour</b><div class="nour-art"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 52h160v9H20zM34 61h8v47h-8zM158 61h8v47h-8zM76 20c0 20 8 32 24 32s24-12 24-32zM97 20h6v-8h-6z"/></svg></div><h4 data-en="Walnut tables, made in Fez.">Tables en noyer, faites à Fès.</h4><p data-en="Made to order. Delivered across Morocco.">Sur mesure. Livraison partout au Maroc.</p><span class="go" data-en="Ask for a quote on WhatsApp">Demander un devis sur WhatsApp</span><small data-en="See our work · Find us">Voir les réalisations · Nous trouver</small></div></div><figcaption data-en="Fictional example, made to illustrate.">Exemple fictif, créé pour la démonstration.</figcaption></figure>
   </div>
 </section>
 <section id="work" class="after" aria-labelledby="work-title">
@@ -530,12 +532,12 @@ h2.rise{translate:0}
   </form>
   <footer><span data-en="Zelintir. Raw ideas in. Something real out.">Zelintir. L’idée brute entre. Le réel en sort.</span><nav aria-label="Informations légales"><a href="/legal.html" data-en="Legal · Terms · Privacy">Mentions légales · CGU · Confidentialité</a></nav><button type="button" data-jump="top" data-en="Back to the start ↑">Retour en haut ↑</button></footer>
 </section>
-<div id="seren" role="dialog" aria-modal="true" aria-label="Concept SÉRÉN" data-en-label="SÉRÉN concept" hidden><button type="button" id="seren-back" data-en="← Back">← Retour</button></div>
+<div id="seren" role="dialog" aria-modal="true" aria-label="Concept SÉRÉN" data-en-label="SÉRÉN concept" hidden><button type="button" id="seren-back" data-en="← Back">← Retour</button><a class="like" target="_blank" rel="noopener" href="https://wa.me/212694493705?text=Bonjour%20Zelintir%2C%20je%20veux%20un%20site%20comme%20vos%20concepts." data-en-href="https://wa.me/212694493705?text=Hello%20Zelintir%2C%20I%20want%20a%20site%20like%20your%20concepts." data-en="I want a site like this">Je veux un site comme ça</a></div>
 <div id="bar" aria-hidden="true"><i></i></div>
 <a id="wa" href="https://wa.me/212694493705?text=Bonjour%20Zelintir%2C%20je%20souhaite%20ma%20maquette%20offerte." data-en-href="https://wa.me/212694493705?text=Hello%20Zelintir%2C%20I%20would%20like%20my%20free%20mockup." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><span>WhatsApp</span></a>
 <button type="button" id="enter" aria-label="Ouvrir l’étude de concept Snøhetta" data-en-label="Open the Snøhetta concept case study" hidden></button>
 <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
-  <button type="button" id="case-back" data-en="&lt;span aria-hidden=&quot;true&quot;&gt;←&lt;/span&gt; Back">← Retour</button>
+  <button type="button" id="case-back" data-en="&lt;span aria-hidden=&quot;true&quot;&gt;←&lt;/span&gt; Back">← Retour</button><a class="like" target="_blank" rel="noopener" href="https://wa.me/212694493705?text=Bonjour%20Zelintir%2C%20je%20veux%20un%20site%20comme%20vos%20concepts." data-en-href="https://wa.me/212694493705?text=Hello%20Zelintir%2C%20I%20want%20a%20site%20like%20your%20concepts." data-en="I want a site like this">Je veux un site comme ça</a>
   <i id="case-line" aria-hidden="true"></i>
   <div id="viewer" hidden>
     <img alt="">
@@ -627,6 +629,7 @@ h2.rise{translate:0}
       <img data-img="timber" width="900" height="600" alt="Intérieur courbe en bois ouvert sur les montagnes" data-en-alt="Warm curved timber interior looking out over open mountain country">
       <h3 data-en="From the landscape to the room, in one continuous visit.">Du paysage à la pièce, en une seule visite.</h3>
       <p data-en="Snøhetta — Digital Experience Concept, by Zelintir. A concept project. Photography and renderings belong to their respective owners.">Snøhetta — Concept d’expérience digitale, par Zelintir. Un projet concept. Les photographies et les rendus appartiennent à leurs propriétaires respectifs.</p>
+      <a class="cs-want" target="_blank" rel="noopener" href="https://wa.me/212694493705?text=Bonjour%20Zelintir%2C%20je%20veux%20un%20site%20comme%20le%20concept%20Sn%C3%B8hetta." data-en-href="https://wa.me/212694493705?text=Hello%20Zelintir%2C%20I%20want%20a%20site%20like%20the%20Sn%C3%B8hetta%20concept." data-en="I want a site like this">Je veux un site comme ça</a>
       <button type="button" class="cs-return" data-en="Back to the site">Retour au site</button>
     </footer>
   </div>
