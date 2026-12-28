@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zelintir.pages.dev/sitemap.xml
