@@ -777,7 +777,7 @@ catch (e) {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
-const N = lowEnd ? 10000 : mobile ? 17000 : 55000;
+const N = lowEnd ? 7000 : mobile ? 17000 : 55000;
 
 /* Architecture: every line is a segment on the ground plane (x, z) */
 const WHITE = [.92,.96,1], CYAN = [.36,.86,1];
@@ -1077,7 +1077,7 @@ function paintSky() {
 }
 
 /* Depth, layer 2: motes at real distances, so near ones slide past far ones */
-const MOTES = lowEnd ? 500 : mobile ? 900 : 2600;
+const MOTES = lowEnd ? 300 : mobile ? 900 : 2600;
 const motePos = new Float32Array(MOTES*3), moteSeed = new Float32Array(MOTES);
 for (let i = 0; i < MOTES; i++) {
   motePos.set([(R()-.5)*90, (R()-.5)*55, 30 - R()*120], i*3);
