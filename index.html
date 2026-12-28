@@ -32,8 +32,8 @@
 html{scroll-padding-top:env(safe-area-inset-top,0)}
 body{margin:0;background:var(--ink);color:var(--bone);font-family:"Bricolage Grotesque",system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#track{height:778vh}
-.fallback #track{height:600vh}
+#track{height:100vh;height:100svh}
+#bar{display:none}
 .line{position:fixed;left:6vw;bottom:calc(9vh + env(safe-area-inset-bottom,0px));margin:0;font-weight:300;font-size:clamp(2rem,5.5vw,5rem);line-height:1;letter-spacing:-.03em;max-width:11ch;opacity:0;pointer-events:none;text-shadow:0 0 30px #000,0 0 12px #000,0 1px 3px #000}
 .line span{display:block;margin-top:.9rem;max-width:30ch;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:300;line-height:1.4;letter-spacing:0;color:#c9d6f2}
 .line.big{font-weight:700;font-size:clamp(4.2rem,13vw,10rem)}
@@ -51,7 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* Phones and touch screens */
 html{overflow-x:hidden;overflow-x:clip}
 @media(max-width:800px),(pointer:coarse){
-  #track{height:629vh}
+  
   #bar{right:10px}
   .line{font-size:clamp(1.9rem,8.4vw,3.2rem);right:6vw}
   .line.big{font-size:clamp(4rem,19vw,8rem)}
@@ -295,7 +295,7 @@ h2.rise{translate:0}
 .hint i{width:1px;height:34px;background:linear-gradient(var(--lime),#0000);animation:drip 1.8s ease-in-out infinite}
 @keyframes drip{0%{scale:1 0;transform-origin:top}50%{scale:1 1;transform-origin:top}51%{transform-origin:bottom}100%{scale:1 0;transform-origin:bottom}}
 #hero.gone{visibility:hidden}
-.fallback #hero{position:absolute;height:100svh}
+#hero{position:absolute;bottom:auto;height:100vh;height:100svh}
 @media(max-width:800px),(orientation:portrait){
   #hero{left:20px;right:20px;max-width:none;justify-content:flex-end;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   #hero h1{font-size:clamp(2.5rem,11.5vw,5rem)}
@@ -307,8 +307,7 @@ h2.rise{translate:0}
 
 /* ── work ── */
 .after h2{text-wrap:balance}
-#why{margin-top:-100vh;margin-top:-100svh;min-height:100vh;min-height:100svh;background:linear-gradient(#0000,#03050cf2 14%,#03050cf2)}
-.fallback #why{margin-top:0}
+#why{background:linear-gradient(#0000,#03050cf2 14%,#03050cf2)}
 #work{background:#03050cd9}
 .projs{list-style:none;margin:clamp(34px,6vh,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,30px);perspective:1400px}
 .projs li:nth-child(2){margin-top:44px}.projs li:nth-child(3){margin-top:88px}
@@ -452,18 +451,10 @@ h2.rise{translate:0}
   <p class="sub" data-en="We build websites that earn trust and make people want to message you on WhatsApp. For makers, architects, riads and brands.">Nous créons des sites qui inspirent confiance et donnent envie de vous écrire sur WhatsApp. Pour les artisans, les architectes, les riads et les marques.</p>
   <div class="acts"><button type="button" class="btn solid" data-jump="contact" data-en="See my page before I pay">Voir ma page avant de payer</button><button type="button" class="btn" data-jump="work" data-en="See the concepts">Voir les concepts</button></div>
   <p class="risk" data-en="Free homepage mockup, no commitment. Websites from 900 DH.">Maquette de votre page d’accueil offerte, sans engagement. Sites à partir de 900 DH.</p>
-  <p class="hint"><i aria-hidden="true"></i><span data-en="Scroll to watch a site take shape">Faites défiler : un site prend forme</span></p>
 </div>
 <main>
   <!-- data-in / data-out are points on the scroll timeline (0 to 3.4) -->
-  <p class="line" data-in="1.00" data-out="1.20" data-en="Your customer is looking.&lt;span&gt;Here is what we build so they choose you.&lt;/span&gt;">Votre client vous cherche.<span>Voici ce que nous construisons pour qu’il vous choisisse.</span></p>
-  <p class="line" data-in="1.36" data-out="1.64" data-en="First, the path.&lt;span&gt;Understand what you do, see your work, message you.&lt;/span&gt;">D’abord, le chemin.<span>Comprendre ce que vous faites, voir votre travail, vous écrire.</span></p>
-  <p class="line" data-in="1.72" data-out="1.98" data-en="Then, the trust.&lt;span&gt;A design you approve before it is built.&lt;/span&gt;">Puis la confiance.<span>Un design que vous validez avant qu’il soit développé.</span></p>
-  <p class="line" data-in="2.08" data-out="2.42" data-en="Then it goes live.&lt;span&gt;Made for phones, with WhatsApp under your thumb.&lt;/span&gt;">Puis il est en ligne.<span>Pensé pour le téléphone, avec WhatsApp à portée de pouce.</span></p>
-  <p class="line" data-in="2.47" data-out="2.72" data-en="Step inside.&lt;span&gt;Three concept studies show what we mean.&lt;/span&gt;">Entrez.<span>Trois études de concept montrent notre approche.</span></p>
-  <p class="line" data-in="2.94" data-out="3.02" data-en="Next one is yours.">Le prochain, c’est le vôtre.</p>
   <div id="track"></div>
-  <button type="button" id="skip" data-jump="why" data-en="Skip the animation ↓">Passer l’animation ↓</button>
 </main>
 <section id="why" class="after" aria-labelledby="why-title">
   <div class="split">
@@ -739,24 +730,7 @@ const ramp = (v, a, b) => smooth(clamp((v - a) / (b - a)));
 // Scroll position, as one number: the story runs 0..3.4; each project adds a stop of length 1 inside the tunnel
 const STOPS = 3, HOLD = 2.4 + .56;
 let caseHold = false;
-const target = () => {
-  if (caseHold) return target.last;                    // the tunnel waits while a case study is open
-  const max = (document.documentElement.classList.contains('fallback') ? document.documentElement.scrollHeight : track.offsetHeight) - innerHeight || 1;
-  if (document.documentElement.classList.contains('fallback')) return target.last = clamp(scrollY / max);
-  // Measured in track units, not innerHeight, so a collapsing mobile address bar never shifts the timeline.
-  // Screens of scrolling (desktop / phone): opening 1.2 / .9, blueprint and building 4.5 / 3.6,
-  // flight 3.5 / 2.8, plus 2 / 1.6 in front of each project.
-  const phone = mobileQuery.matches, unit = track.offsetHeight / (phone ? 8.3 + 1.6*STOPS : 10.2 + 2*STOPS);
-  const base = unit * (phone ? .9 : 1.2) || 1;
-  const built = base + unit * (phone ? 3.6 : 4.5);
-  const each = unit * (phone ? 1.6 : 2), flying = max - built - each * STOPS || 1;
-  if (scrollY <= base) return target.last = clamp(scrollY / base);
-  if (scrollY <= built) return target.last = 1 + 1.4 * clamp((scrollY - base) / (built - base || 1));
-  const y = scrollY - built, before = flying * (HOLD - 2.4);
-  if (y <= before) return target.last = 2.4 + y / flying;
-  if (y <= before + each * STOPS) return target.last = HOLD + (y - before) / each;
-  return target.last = 2.4 + STOPS + clamp((y - each * STOPS) / flying);
-};
+const target = () => 0;   // the scene holds on the finished Z
 /* UI */
 function ui(p, e = 0, j = 0, g = 0) {
   fill.style.transform = `scaleY(${document.documentElement.classList.contains('fallback') ? p : (p + e + j + g) / (3.4 + STOPS)})`;
@@ -1626,12 +1600,7 @@ function warm() {
   was.forEach(([o, v]) => o.visible = v);
   shadowKey = '';
 }
-warm();
-document.fonts?.ready.then(warm);
 
-// room for the project stops (the stylesheet holds the story's own length)
-const sizeTrack = () => { track.style.height = (mobileQuery.matches ? 830 + 160*shows.length : 1020 + 200*shows.length) * .48 + 'vh'; };
-sizeTrack(); mobileQuery.addEventListener?.('change', sizeTrack);
 let u = target(), last = performance.now(), slow = 0, age = 0;
 renderer.setAnimationLoop(now => {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
@@ -1640,6 +1609,7 @@ renderer.setAnimationLoop(now => {
   if (slow > 1.5 && quality > 1.25) { quality = Math.max(1.25, quality - .25); slow = 0; resize(true); }
   age += dt;
   if (caseShow && caseShow.covered) return;               // nothing to draw behind the case study
+  if (!caseShow && scrollY > innerHeight * 1.2) return;   // the hero is off screen: spare the battery
   u += (target() - u) * (reduced ? 1 : 1 - Math.exp(-dt * (mobile ? 9 : 5)));   // phones follow the finger more closely
   if (!reduced) uni.uT.value += dt;
   // u counts the project stops; t is the original story position with those stops taken out
@@ -1733,17 +1703,10 @@ $$('[data-jump]').forEach(b => b.addEventListener('click', () => {
   scrollTo({ top: to === 'top' ? 0 : $('#' + to).getBoundingClientRect().top + scrollY, behavior: 'instant' });
 }));
 
-/* one scroll handler: headline, header, progress line and the process line */
-const hero = $('#hero'), head = $('#head'), bar = $('#bar'), track = $('#track'), steps = $('.steps'), navs = $$('#head nav button');
+/* one scroll handler: header, navigation and the process line */
+const head = $('#head'), steps = $('.steps'), navs = $$('#head nav button');
 function onScroll() {
-  const phone = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
-  const fade = Math.min(1, Math.max(0, (scrollY / innerHeight - .06) / (phone ? .24 : .5)));
-  hero.style.opacity = 1 - fade; hero.style.translate = still.matches ? '' : `0 ${-fade * 60}px`;
-  hero.classList.toggle('gone', fade === 1);
-  $('#skip').classList.toggle('on', fade === 1 && $('#why').getBoundingClientRect().top > innerHeight * 1.2);
-  const past = $('#why').getBoundingClientRect().top < innerHeight * .1;
-  head.classList.toggle('solid', past);
-  bar.style.opacity = $('#why').getBoundingClientRect().top < innerHeight * .6 ? 0 : 1;
+  head.classList.toggle('solid', scrollY > 40);
   for (const n of navs) { const r = $('#' + n.dataset.jump).getBoundingClientRect(); n.classList.toggle('on', r.top < innerHeight * .5 && r.bottom > innerHeight * .5); }
   const s = steps.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - s.top) / (Math.max(s.height, innerHeight * .4))));
   steps.style.setProperty('--p', p);
@@ -1763,6 +1726,16 @@ function lean(el, frame, rx, ry) {
   el.addEventListener('pointerleave', () => ['--rx', '--ry', '--ix', '--iy'].forEach(v => el.style.removeProperty(v)));
 }
 $$('.proj').forEach(p => lean(p, p.parentElement, 6, 8));
+// without WebGL the scene script stops early, so the cards open their concept here
+if (document.documentElement.classList.contains('fallback')) {
+  const dialog = $('#case'), shut = () => { dialog.hidden = true; dialog.classList.remove('open'); };
+  $$('[data-open-case]').forEach(b => b.addEventListener('click', () => {
+    const k = +b.dataset.openCase;
+    if (k) location.href = (k === 2 ? 'concepts/poli.html' : 'concepts/seren.html') + '?lang=' + lang;
+    else { dialog.hidden = false; dialog.classList.add('open'); }
+  }));
+  $('#case-back').addEventListener('click', shut); $('#case .cs-return').addEventListener('click', shut);
+}
 // each trade panel carries the trade into the form
 $$('[data-trade]').forEach(btn => btn.addEventListener('click', () => {
   form.elements.trade.value = say(btn.dataset.tradeEn, btn.dataset.trade);
