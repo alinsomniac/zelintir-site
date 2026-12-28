@@ -247,5 +247,8 @@ hero.addEventListener('pointermove', e => {
 });
 })();
 </script>
+<a id="zback" href="/" hidden>← Retour à Zelintir</a>
+<style>#zback{position:fixed;z-index:50;left:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;min-height:50px;padding:0 22px;border:2px solid #c6ff2e;border-radius:99px;background:#05070c;color:#fff;font:700 1rem system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 30px #000a}#zback[hidden]{display:none}</style>
+<script>if (window.self === window.top) { const z = document.getElementById('zback'), en = document.documentElement.lang === 'en' || new URLSearchParams(location.search).get('lang') === 'en'; z.href = '../?lang=' + (en ? 'en' : 'fr') + '#work'; if (en) z.textContent = '← Back to Zelintir'; z.hidden = false; }</script>
 </body>
 </html>
