@@ -43,6 +43,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .fallback body{background:radial-gradient(120% 90% at 65% 35%,#16245a 0%,#0a1230 40%,#020309 100%) fixed}
 .fallback body::after{content:"Z";position:fixed;inset:0;display:grid;place-items:center;font:700 70vmin/1 system-ui;color:var(--lime)}
 
+@media(max-width:800px),(pointer:coarse){html.fallback body{background:#05070c}html.fallback body::after{content:"";z-index:-1;pointer-events:none;opacity:1;padding:0;background:#05070c url(assets/img/z-phone.jpg) center top/cover no-repeat;height:100lvh;bottom:auto}}
 /* Opening: the scene fades up from black; the name itself is built into the machine */
 #gl{height:100vh;height:100lvh;animation:wake 1.6s ease both}
 @keyframes wake{from{opacity:0}}
@@ -458,6 +459,7 @@ h2.rise{translate:0}
 .incl h3{margin:0;font-size:1.35rem}.incl .best h3{color:var(--lime)}
 .incl p{margin:6px 0 14px;font-size:.92rem;font-weight:300;color:#8d99b3}
 .incl ul{margin:0;padding:0 0 0 18px;font-weight:300;line-height:1.8;color:#c3cbdc}
+@media(max-width:600px){#seren-back,#case-back{padding:0 16px;font-size:.92rem}#seren .like,#case .like{font-size:0;padding:0 16px}#seren .like::after,#case .like::after{content:'Je le veux';font-size:.9rem}html[lang=en] #seren .like::after,html[lang=en] #case .like::after{content:'I want this'}}
 @media(max-width:860px){.trade:not([hidden]){grid-template-columns:1fr}.incl{grid-template-columns:1fr}}
 </style>
 <noscript><style>.rise{opacity:1;translate:0}.w i{transform:none}#intro{display:none}#track{height:100svh}</style></noscript>
@@ -661,7 +663,8 @@ h2.rise{translate:0}
   </div>
 </div>
 
-<script src="/assets/js/three-r128.min.js"></script>
+<script>/* computers load the 3D library; phones get a still picture of the Z */
+if (!matchMedia('(max-width: 800px), (pointer: coarse)').matches) document.write('<script src="/assets/js/three-r128.min.js"><\/script>');</script>
 <script>
 // Project images
 const IMG = {
@@ -1759,15 +1762,34 @@ function lean(el, frame, rx, ry) {
   el.addEventListener('pointerleave', () => ['--rx', '--ry', '--ix', '--iy'].forEach(v => el.style.removeProperty(v)));
 }
 $$('.proj').forEach(p => lean(p, p.parentElement, 6, 8));
-// without WebGL the scene script stops early, so the cards open their concept here
+// without the 3D scene (phones, or no WebGL) the concepts open in the same overlays from here
 if (document.documentElement.classList.contains('fallback')) {
-  const dialog = $('#case'), shut = () => { dialog.hidden = true; dialog.classList.remove('open'); };
-  $$('[data-open-case]').forEach(b => b.addEventListener('click', () => {
-    const k = +b.dataset.openCase;
-    if (k) location.href = (k === 2 ? 'concepts/poli.html' : 'concepts/seren.html') + '?lang=' + lang;
-    else { dialog.hidden = false; dialog.classList.add('open'); }
-  }));
-  $('#case-back').addEventListener('click', shut); $('#case .cs-return').addEventListener('click', shut);
+  const study = $('#case'), frameBox = $('#seren'), behind = [$('#head'), ...$$('body>main, #hero, #track')];
+  let open = null, from = null;
+  const show = (k, trigger) => {
+    open = k ? frameBox : study; from = trigger;
+    if (k) {
+      const frame = document.createElement('iframe');
+      frame.title = k === 2 ? 'Concept POLIFORM' : 'Concept SÉRÉN'; open.setAttribute('aria-label', frame.title);
+      frame.src = (k === 2 ? 'concepts/poli.html' : 'concepts/seren.html') + '?lang=' + lang;
+      frame.onload = () => frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && !frame.contentDocument.querySelector('dialog[open]')) leave(); });
+      open.append(frame);
+    }
+    open.hidden = false; open.classList.add('open'); open.scrollTop = 0;
+    behind.forEach(el => el.inert = true); document.documentElement.style.overflow = 'hidden';
+    $(k ? '#seren-back' : '#case-back').focus({ preventScroll: true });
+    history.pushState({ zelintirCase: true }, '');
+  };
+  const shut = () => {
+    if (!open) return;
+    open.classList.remove('open'); open.hidden = true; frameBox.querySelector('iframe')?.remove(); open = null;
+    behind.forEach(el => el.inert = false); document.documentElement.style.overflow = ''; from?.focus({ preventScroll: true });
+  };
+  const leave = () => { if (history.state && history.state.zelintirCase) history.back(); else shut(); };
+  $$('[data-open-case]').forEach(b => b.addEventListener('click', () => show(+b.dataset.openCase || 0, b)));
+  ['#case-back', '#seren-back', '#case .cs-return'].forEach(q => $(q).addEventListener('click', leave));
+  addEventListener('popstate', shut);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) leave(); });
 }
 // each trade panel carries the trade into the form
 $$('[data-trade]').forEach(btn => btn.addEventListener('click', () => {
