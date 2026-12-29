@@ -454,9 +454,14 @@ h2.rise{translate:0}
 .mock.dark{background:#14161a;color:#eceee6}.mock.dark .dates span{border-color:#fff3}
 .mock.clay{background:#2a130c;color:#f6e9dc}
 .incl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin:0 0 30px}
-.incl>div{padding:24px;border:1px solid #eceee622;border-radius:20px;background:#05070c}
-.incl>div.best{border:2px solid var(--lime)}
-.incl h3{margin:0;font-size:1.35rem}.incl .best h3{color:var(--lime)}
+.incl>div{display:flex;flex-direction:column;padding:24px;border:2px solid #eceee622;border-radius:20px;background:#05070c;cursor:pointer;transition:border-color .2s,translate .2s,box-shadow .2s}
+.incl>div:hover{border-color:#c6ff2e88;translate:0 -3px}
+.incl>div.sel{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime),0 20px 50px -20px #c6ff2e55}
+.pick{margin-top:auto;min-height:46px;border:1px solid #eceee655;border-radius:99px;background:none;color:inherit;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.incl ul{margin-bottom:20px!important}
+.pick .on,.sel .pick .off{display:none}.sel .pick .on{display:inline}
+.sel .pick{background:var(--lime);border-color:var(--lime);color:#000}
+.incl h3{margin:0;font-size:1.35rem}.incl .sel h3{color:var(--lime)}
 .incl p{margin:6px 0 14px;font-size:.92rem;font-weight:300;color:#8d99b3}
 .incl ul{margin:0;padding:0 0 0 18px;font-weight:300;line-height:1.8;color:#c3cbdc}
 @media(max-width:600px){#seren-back,#case-back{padding:0 16px;font-size:.92rem}#seren .like,#case .like{font-size:0;padding:0 16px}#seren .like::after,#case .like::after{content:'Je le veux';font-size:.9rem}html[lang=en] #seren .like::after,html[lang=en] #case .like::after{content:'I want this'}}
@@ -528,7 +533,7 @@ h2.rise{translate:0}
   <p class="lead rise" data-en="Send us your business. We design a first mockup of your homepage. If you like it, we continue. If not, you owe nothing.">Envoyez-nous votre activité. Nous dessinons la première maquette de votre page d’accueil. Elle vous plaît, on continue. Sinon, vous ne devez rien.</p>
   <ol class="three"><li class="rise" style="--i:0"><h3 data-en="1. One message">1. Un message</h3><p data-en="Your name, your trade and your Instagram or Google page if you have one.">Votre nom, votre métier et votre page Instagram ou Google si vous en avez une.</p></li><li class="rise" style="--i:1"><h3 data-en="2. Your mockup">2. Votre maquette</h3><p data-en="The first page of your future site, in your name. Free.">La première page de votre futur site, à votre nom. Gratuite.</p></li><li class="rise" style="--i:2"><h3 data-en="3. You decide">3. Vous décidez</h3><p data-en="A written quote with price and timeline before any payment.">Un devis écrit, avec le prix et le délai, avant tout paiement.</p></li></ol>
   <p class="price rise" data-en="You see it first. Then you get &lt;b&gt;a fixed price&lt;/b&gt;, in writing, before we start.">Vous voyez d’abord. Vous recevez ensuite <b>un prix fixe</b>, par écrit, avant de commencer.</p>
-  <div class="incl rise"><div><h3 data-en="Essential">Essentiel</h3><p data-en="To be found and contacted.">Pour être trouvé et contacté.</p><ul><li data-en="One page: presentation, work, contact">Une page : présentation, réalisations, contact</li><li data-en="Designed for phones and computers">Adaptée au téléphone et à l’ordinateur</li><li data-en="WhatsApp button">Bouton WhatsApp</li><li data-en="Put online">Mise en ligne</li></ul></div><div class="best"><h3 data-en="Showcase">Vitrine</h3><p data-en="To show your work in detail.">Pour montrer votre travail en détail.</p><ul><li data-en="Everything in Essential">Tout l’Essentiel</li><li data-en="Several pages">Plusieurs pages</li><li data-en="Gallery or catalogue">Galerie ou catalogue</li><li data-en="French and English">Français et anglais</li></ul></div><div><h3 data-en="Bespoke">Sur mesure</h3><p data-en="For a brand that wants to stand out.">Pour une maison qui veut marquer.</p><ul><li data-en="Everything in Showcase">Toute la Vitrine</li><li data-en="An art direction of your own">Direction artistique propre à vous</li><li data-en="Animation or 3D">Animations ou 3D</li><li data-en="Enquiry or booking journey">Parcours de demande ou de réservation</li></ul></div></div>
+  <div class="incl rise"><div><h3 data-en="Essential">Essentiel</h3><p data-en="To be found and contacted.">Pour être trouvé et contacté.</p><ul><li data-en="One page: presentation, work, contact">Une page : présentation, réalisations, contact</li><li data-en="Designed for phones and computers">Adaptée au téléphone et à l’ordinateur</li><li data-en="WhatsApp button">Bouton WhatsApp</li><li data-en="Put online">Mise en ligne</li></ul><button type="button" class="pick" aria-pressed="false"><span class="off" data-en="Choose">Choisir</span><span class="on" data-en="Selected ✓">Choisi ✓</span></button></div><div><h3 data-en="Showcase">Vitrine</h3><p data-en="To show your work in detail.">Pour montrer votre travail en détail.</p><ul><li data-en="Everything in Essential">Tout l’Essentiel</li><li data-en="Several pages">Plusieurs pages</li><li data-en="Gallery or catalogue">Galerie ou catalogue</li><li data-en="French and English">Français et anglais</li></ul><button type="button" class="pick" aria-pressed="false"><span class="off" data-en="Choose">Choisir</span><span class="on" data-en="Selected ✓">Choisi ✓</span></button></div><div><h3 data-en="Bespoke">Sur mesure</h3><p data-en="For a brand that wants to stand out.">Pour une maison qui veut marquer.</p><ul><li data-en="Everything in Showcase">Toute la Vitrine</li><li data-en="An art direction of your own">Direction artistique propre à vous</li><li data-en="Animation or 3D">Animations ou 3D</li><li data-en="Enquiry or booking journey">Parcours de demande ou de réservation</li></ul><button type="button" class="pick" aria-pressed="false"><span class="off" data-en="Choose">Choisir</span><span class="on" data-en="Selected ✓">Choisi ✓</span></button></div></div>
   <button type="button" class="btn-lime rise" data-jump="contact" data-en="Ask for my free mockup">Demander ma maquette offerte</button>
 </section>
 <section id="process" class="after" aria-labelledby="process-title">
@@ -1836,10 +1841,17 @@ function burst(from) {
   }
 }
 
+// the three offers: nothing is chosen until the visitor chooses; tapping again clears it
+const offers = $$('.incl > div');
+offers.forEach(card => card.addEventListener('click', () => {
+  const on = !card.classList.contains('sel');
+  offers.forEach(c => { c.classList.toggle('sel', on && c === card); c.querySelector('.pick').setAttribute('aria-pressed', on && c === card); });
+}));
 function draft() {
+  const chosen = document.querySelector('.incl > .sel h3')?.textContent;
   const f = new FormData(form), name = f.get('name').trim(), trade = f.get('trade').trim(), link = f.get('link').trim();
   return { subject: say('Free mockup: ', 'Maquette offerte : ') + trade,
-    body: say(`Hello Zelintir, I would like my free mockup.\n\nName: ${name}\nBusiness: ${trade}`, `Bonjour Zelintir, je souhaite ma maquette offerte.\n\nNom : ${name}\nActivité : ${trade}`) + (link ? `\n${say('Link: ', 'Lien : ')}${link}` : '') };
+    body: say(`Hello Zelintir, I would like my free mockup.\n\nName: ${name}\nBusiness: ${trade}`, `Bonjour Zelintir, je souhaite ma maquette offerte.\n\nNom : ${name}\nActivité : ${trade}`) + (link ? `\n${say('Link: ', 'Lien : ')}${link}` : '') + (chosen ? `\n${say('Offer: ', 'Formule : ')}${chosen}` : '') };
 }
 async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
 
